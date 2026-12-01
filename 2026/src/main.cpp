@@ -1,4 +1,5 @@
 #include <array>
+#include <chrono>
 #include <cstdlib>
 #include <cstring>
 #include <exception>
@@ -18,11 +19,12 @@ std::array<std::reference_wrapper<const day_impl>, 1> days{day1};
 struct options {
     unsigned int day_index;
     part_t part;
+    bool run_example;
 };
 
 options parse_options(int argc, char* argv[]) {
-    if (argc != 3) {
-        throw std::invalid_argument("aoc2026 expects two arguments");
+    if (argc < 3 || argc > 4) {
+        throw std::invalid_argument("wrong number of arguments");
     }
     unsigned int day = std::stoul(argv[1]);
     if (day < 1 || day > days.size()) {
@@ -38,7 +40,14 @@ options parse_options(int argc, char* argv[]) {
         throw std::invalid_argument("invalid part number");
     }
 
-    options opts{day - 1, part};
+    bool run_example = false;
+    if (argc >= 4) {
+        if (std::strcmp(argv[3], "example") == 0) {
+            run_example = true;
+        }
+    }
+
+    options opts{day - 1, part, run_example};
     return opts;
 }
 
@@ -64,7 +73,8 @@ std::string load_input_or_die(const options& opts) {
     return std::move(input_str).str();
 }
 
-int main(int argc, char* argv[]) {options opts;
+int main(int argc, char* argv[]) {
+    options opts;
     try {
         opts = parse_options(argc, argv);
     } catch (const std::exception& ex) {
@@ -72,11 +82,30 @@ int main(int argc, char* argv[]) {options opts;
         std::cerr << "Usage: aoc2026 <DAY> <PART>" << "\n";
         std::exit(EXIT_FAILURE);
     }
-    std::string input = load_input_or_die(opts);
+
+    auto day = days.at(opts.day_index);
+
+    std::string input;
+    if (opts.run_example) {
+        input = day.get().example_input();
+    } else {
+        input = load_input_or_die(opts);
+    }
 
     try {
-        auto result = days[opts.day_index](opts.part, input);
+        std::chrono::high_resolution_clock clock{};
+        auto begin = clock.now();
+        auto result = day.get()(opts.part, input);
+        auto duration = clock.now() - begin;
         std::cout << result << "\n";
+        if (opts.run_example) {
+            auto expected = day.get().example_output(opts.part);
+            if (expected != result) {
+                std::cerr << "ERROR: expected actual result " << expected
+                          << "\n";
+            }
+        }
+        std::cerr << "Took " << duration << "\n";
     } catch (const std::exception& ex) {
         std::cerr << "Error executing solution: " << ex.what() << "\n";
         std::exit(EXIT_FAILURE);
