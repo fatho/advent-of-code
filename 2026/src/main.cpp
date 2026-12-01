@@ -13,8 +13,9 @@
 
 #include "common/runner.hpp"
 #include "day1.hpp"
+#include "day2.hpp"
 
-std::array<std::reference_wrapper<const day_impl>, 1> days{day1};
+std::array<std::reference_wrapper<const day_impl>, 2> days{day1, day2};
 
 struct options {
     unsigned int day_index;

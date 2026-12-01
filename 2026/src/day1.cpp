@@ -16,7 +16,7 @@
 
 using container_id_t = int64_t;
 
-std::string common(const std::string& input, bool ascending) {
+static std::string common(const std::string& input, bool ascending) {
     // 1. Read input and build frequency map
     Tokenizer tokenizer{input};
     std::unordered_map<container_id_t, size_t> frequencies;
@@ -51,11 +51,11 @@ std::string common(const std::string& input, bool ascending) {
     return std::move(out).str();
 }
 
-std::string run_part_1(const std::string& input) {
+static std::string run_part_1(const std::string& input) {
     return common(input, false);
 }
 
-std::string run_part_2(const std::string& input) {
+static std::string run_part_2(const std::string& input) {
     return common(input, true);
 }
 
