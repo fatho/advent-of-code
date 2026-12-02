@@ -16,6 +16,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 add_executable(aoc2026
     src/day1.cpp
     src/day2.cpp
+    src/day3.cpp
     src/main.cpp
     src/common/runner.cpp
     src/common/terminal.cpp
