@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <functional>
 #include <initializer_list>
 #include <map>
@@ -12,8 +13,6 @@ enum class part_t {
     one,
     two,
 };
-
-// using example_t =
 
 namespace runner {
 

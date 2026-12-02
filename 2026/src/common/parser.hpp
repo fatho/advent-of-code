@@ -3,12 +3,13 @@
 #include <charconv>
 #include <stdexcept>
 #include <string_view>
+#include <system_error>
 
 class Tokenizer {
     std::string_view str;
     std::string_view::size_type cursor{};
 
-   public:
+public:
     explicit Tokenizer(std::string_view input) : str(input) {}
 
     inline void expect_char(char ch) {
@@ -43,8 +44,7 @@ class Tokenizer {
     I expect_from_chars() {
         I result;
         auto [it, ec] =
-            std::from_chars(this->str.data() + cursor,
-                            this->str.data() + this->str.size(), result);
+            std::from_chars(this->str.data() + cursor, this->str.data() + this->str.size(), result);
         if (ec == std::errc()) {
             this->cursor = it - this->str.data();
             return result;
