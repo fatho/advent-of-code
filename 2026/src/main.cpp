@@ -1,3 +1,8 @@
+#include "common/runner.hpp"
+#include "common/terminal.hpp"
+#include "day1.hpp"
+#include "day2.hpp"
+
 #include <array>
 #include <chrono>
 #include <cstddef>
@@ -12,11 +17,6 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
-
-#include "common/runner.hpp"
-#include "common/terminal.hpp"
-#include "day1.hpp"
-#include "day2.hpp"
 
 std::array<std::reference_wrapper<const day_impl>, 2> days{day1, day2};
 
@@ -70,8 +70,9 @@ std::string load_input_or_die(const options& opts) {
     std::stringstream input_str;
     input_str << input_file.rdbuf();
     if (input_file.bad()) {
-        std::cerr << tcol::RED << "I/O error while reading input file (" << errno
-                  << "): " << std::strerror(errno) << tcol::RESET << "\n";
+        std::cerr << tcol::RED << "I/O error while reading input file ("
+                  << errno << "): " << std::strerror(errno) << tcol::RESET
+                  << "\n";
         std::exit(EXIT_FAILURE);
     }
     return std::move(input_str).str();
@@ -93,14 +94,16 @@ int main(int argc, char* argv[]) {
         std::cerr << "Running " << day.get().examples().size() << " examples\n";
         std::cerr << "Example#   Part 1   Part 2\n";
         size_t row{0};
-        for(auto& example : day.get().examples()) {
+        for (auto& example : day.get().examples()) {
             ++row;
             auto check_part = [&example, &day](part_t part) {
                 try {
-                    const auto& expected = part == part_t::one ? example.second.first : example.second.second;
+                    const auto& expected = part == part_t::one
+                                               ? example.second.first
+                                               : example.second.second;
                     auto actual = day.get()(part, example.first);
-                    if(expected.has_value()) {
-                        if(actual == expected.value()) {
+                    if (expected.has_value()) {
+                        if (actual == expected.value()) {
                             return "OK";
                         } else {
                             return "WRONG";
@@ -112,9 +115,9 @@ int main(int argc, char* argv[]) {
                     return "ERR";
                 }
             };
-            std::cerr << std::setw(8) << row << "   "
-                << std::setw(6) << check_part(part_t::one) << "   "
-                << std::setw(6) << check_part(part_t::two) << "\n";
+            std::cerr << std::setw(8) << row << "   " << std::setw(6)
+                      << check_part(part_t::one) << "   " << std::setw(6)
+                      << check_part(part_t::two) << "\n";
         }
     } else {
         try {
@@ -126,7 +129,8 @@ int main(int argc, char* argv[]) {
             std::cout << result << "\n";
             std::cerr << "Took " << duration << "\n";
         } catch (const std::exception& ex) {
-            std::cerr << tcol::RED << "Error executing solution: " << ex.what() << tcol::RESET << "\n";
+            std::cerr << tcol::RED << "Error executing solution: " << ex.what()
+                      << tcol::RESET << "\n";
             std::exit(EXIT_FAILURE);
         }
     }

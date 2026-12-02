@@ -1,4 +1,8 @@
 #include "day1.hpp"
+
+#include "common/parser.hpp"
+#include "common/util.hpp"
+
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -9,9 +13,6 @@
 #include <unordered_map>
 #include <utility>
 #include <vector>
-
-#include "common/parser.hpp"
-#include "common/util.hpp"
 
 using container_id_t = int64_t;
 
@@ -56,9 +57,9 @@ static std::string run_part_2(const std::string& input) {
     return common(input, true);
 }
 
-const day_impl day1{run_part_1, run_part_2,
-    {
-                    {R"example(57
+const day_impl day1{run_part_1,
+                    run_part_2,
+                    {{R"example(57
 57
 55
 57
@@ -80,4 +81,4 @@ const day_impl day1{run_part_1, run_part_2,
 43
 76
 )example",
-                    {"186276", "193050"}}} };
+                      {"186276", "193050"}}}};

@@ -12,7 +12,7 @@ enum class part_t {
     two,
 };
 
-// using example_t = 
+// using example_t =
 
 using example_output_t = std::optional<std::string>;
 using example_expected_t = std::pair<example_output_t, example_output_t>;
@@ -25,12 +25,12 @@ class day_impl {
 
    public:
     template <typename Fun1, typename Fun2>
-    day_impl(Fun1 run_part_1, Fun2 run_part_2, std::initializer_list<example_t>&& examples)
+    day_impl(Fun1 run_part_1,
+             Fun2 run_part_2,
+             std::initializer_list<example_t>&& examples)
         : m_part_1(run_part_1), m_part_2(run_part_2), m_examples(examples) {}
 
     std::string operator()(part_t p, const std::string& input) const;
 
-    inline const std::vector<example_t>& examples() const {
-        return m_examples;
-    }
+    inline const std::vector<example_t>& examples() const { return m_examples; }
 };

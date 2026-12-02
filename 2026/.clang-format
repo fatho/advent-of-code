@@ -1,6 +1,10 @@
 BasedOnStyle: Chromium
 IndentWidth: 4
-Standard: c++17
-
-# Don't reflow nested comments
-CommentPragmas: '^ *//'
+Standard: c++23
+InsertNewlineAtEOF: true
+IncludeBlocks: Regroup
+IncludeCategories:
+  - { Regex: '^"',                  Priority: 1 }
+  - { Regex: '^<(gtest|gmock)/',    Priority: 2 }
+  - { Regex: '^<[a-z_]+>$',         Priority: 4 }   # standard library last
+  - { Regex: '^<',                  Priority: 3 }

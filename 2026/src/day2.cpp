@@ -1,9 +1,11 @@
 #include "day2.hpp"
+
+#include "common/util.hpp"
+
 #include <algorithm>
 #include <cstddef>
 #include <optional>
 #include <stdexcept>
-#include "common/util.hpp"
 
 // red (r), orange (o), yellow (y), green (g), blue (b), and violet (v)
 constexpr size_t NCOLORS = 6;
@@ -56,13 +58,15 @@ static std::string run_part_2([[maybe_unused]] const std::string& input) {
     return util::to_string(total_distance);
 }
 
-const day_impl day2{run_part_1, run_part_2, {
-    {"obbvb", {"16", std::nullopt}},
-    {"roygbv", {"11", std::nullopt}},
-    {"vbgyor", {"30", std::nullopt}},
-    {"vvvvvv", {"35", std::nullopt}},
-    {"rybryb", {std::nullopt, "32"}},
-    {"vrvbvg", {std::nullopt, "33"}},
-    {"groovyyoyo", {std::nullopt, "55"}},
-    {"roygbvroygbvroygbv", {std::nullopt, "103"}},
-}};
+const day_impl day2{run_part_1,
+                    run_part_2,
+                    {
+                        {"obbvb", {"16", std::nullopt}},
+                        {"roygbv", {"11", std::nullopt}},
+                        {"vbgyor", {"30", std::nullopt}},
+                        {"vvvvvv", {"35", std::nullopt}},
+                        {"rybryb", {std::nullopt, "32"}},
+                        {"vrvbvg", {std::nullopt, "33"}},
+                        {"groovyyoyo", {std::nullopt, "55"}},
+                        {"roygbvroygbvroygbv", {std::nullopt, "103"}},
+                    }};
