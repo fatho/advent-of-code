@@ -28,13 +28,5 @@ if(AOC_CLANG_TIDY)
   set(CMAKE_CXX_CLANG_TIDY clang-tidy)
 endif()
 
-# Define artifact
-add_executable(aoc2026
-    src/day1.cpp
-    src/day2.cpp
-    src/day3.cpp
-    src/main.cpp
-    src/common/runner.cpp
-    src/common/terminal.cpp
-)
-target_link_libraries(aoc2026 PRIVATE aoc_options)
+add_subdirectory(lib)
+add_subdirectory(src)

@@ -1,5 +1,5 @@
-#include "common/runner.hpp"
-#include "common/terminal.hpp"
+#include <aoc/runner.hpp>
+#include <aoc/terminal.hpp>
 
 #include <cerrno>
 #include <charconv>

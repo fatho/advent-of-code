@@ -1,4 +1,4 @@
-#include "common/runner.hpp"
+#include <aoc/runner.hpp>
 
 #include <stdexcept>
 #include <string>

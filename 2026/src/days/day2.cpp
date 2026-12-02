@@ -1,5 +1,5 @@
-#include "common/runner.hpp"
-#include "common/util.hpp"
+#include <aoc/runner.hpp>
+#include <aoc/util.hpp>
 
 #include <algorithm>
 #include <array>

@@ -1,4 +1,4 @@
-#include "runner.hpp"
+#include <aoc/runner.hpp>
 
 #include <cstdlib>
 #include <iostream>

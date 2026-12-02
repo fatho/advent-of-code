@@ -1,4 +1,4 @@
-#include "terminal.hpp"
+#include <aoc/terminal.hpp>
 
 #include <ostream>
 
