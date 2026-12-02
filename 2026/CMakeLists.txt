@@ -18,6 +18,7 @@ add_executable(aoc2026
     src/day2.cpp
     src/main.cpp
     src/common/runner.cpp
+    src/common/terminal.cpp
 )
 
 # Warn about everything

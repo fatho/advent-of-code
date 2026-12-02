@@ -14,6 +14,7 @@
 #include <string>
 
 #include "common/runner.hpp"
+#include "common/terminal.hpp"
 #include "day1.hpp"
 #include "day2.hpp"
 
@@ -62,15 +63,15 @@ std::string load_input_or_die(const options& opts) {
 
     std::ifstream input_file{input_path, std::ios::binary};
     if (!input_file) {
-        std::cerr << "Failed to open input file (" << errno
-                  << "): " << std::strerror(errno) << "\n";
+        std::cerr << tcol::RED << "Failed to open input file (" << errno
+                  << "): " << std::strerror(errno) << tcol::RESET << "\n";
         std::exit(EXIT_FAILURE);
     }
     std::stringstream input_str;
     input_str << input_file.rdbuf();
     if (input_file.bad()) {
-        std::cerr << "I/O error while reading input file (" << errno
-                  << "): " << std::strerror(errno) << "\n";
+        std::cerr << tcol::RED << "I/O error while reading input file (" << errno
+                  << "): " << std::strerror(errno) << tcol::RESET << "\n";
         std::exit(EXIT_FAILURE);
     }
     return std::move(input_str).str();
@@ -125,7 +126,7 @@ int main(int argc, char* argv[]) {
             std::cout << result << "\n";
             std::cerr << "Took " << duration << "\n";
         } catch (const std::exception& ex) {
-            std::cerr << "Error executing solution: " << ex.what() << "\n";
+            std::cerr << tcol::RED << "Error executing solution: " << ex.what() << tcol::RESET << "\n";
             std::exit(EXIT_FAILURE);
         }
     }
