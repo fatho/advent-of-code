@@ -57,7 +57,8 @@ static std::string run_part_2(const std::string& input) {
 }
 
 const day_impl day1{run_part_1, run_part_2,
-                    R"example(57
+    {
+                    {R"example(57
 57
 55
 57
@@ -79,4 +80,4 @@ const day_impl day1{run_part_1, run_part_2,
 43
 76
 )example",
-                    "186276", "193050"};
+                    {"186276", "193050"}}} };

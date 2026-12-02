@@ -1,5 +1,6 @@
 #include <array>
 #include <chrono>
+#include <cstddef>
 #include <cstdlib>
 #include <cstring>
 #include <exception>
@@ -7,6 +8,7 @@
 #include <format>
 #include <fstream>
 #include <iostream>
+#include <optional>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -86,29 +88,45 @@ int main(int argc, char* argv[]) {
 
     auto day = days.at(opts.day_index);
 
-    std::string input;
     if (opts.run_example) {
-        input = day.get().example_input();
-    } else {
-        input = load_input_or_die(opts);
-    }
-
-    try {
-        std::chrono::high_resolution_clock clock{};
-        auto begin = clock.now();
-        auto result = day.get()(opts.part, input);
-        auto duration = clock.now() - begin;
-        std::cout << result << "\n";
-        if (opts.run_example) {
-            auto expected = day.get().example_output(opts.part);
-            if (expected != result) {
-                std::cerr << "ERROR: expected actual result " << expected
-                          << "\n";
-            }
+        std::cerr << "Running " << day.get().examples().size() << " examples\n";
+        std::cerr << "Example#   Part 1   Part 2\n";
+        size_t row{0};
+        for(auto& example : day.get().examples()) {
+            ++row;
+            auto check_part = [&example, &day](part_t part) {
+                try {
+                    const auto& expected = part == part_t::one ? example.second.first : example.second.second;
+                    auto actual = day.get()(part, example.first);
+                    if(expected.has_value()) {
+                        if(actual == expected.value()) {
+                            return "OK";
+                        } else {
+                            return "WRONG";
+                        }
+                    } else {
+                        return "IND";
+                    }
+                } catch (const std::exception& ex) {
+                    return "ERR";
+                }
+            };
+            std::cerr << std::setw(8) << row << "   "
+                << std::setw(6) << check_part(part_t::one) << "   "
+                << std::setw(6) << check_part(part_t::two) << "\n";
         }
-        std::cerr << "Took " << duration << "\n";
-    } catch (const std::exception& ex) {
-        std::cerr << "Error executing solution: " << ex.what() << "\n";
-        std::exit(EXIT_FAILURE);
+    } else {
+        try {
+            std::string real_input = load_input_or_die(opts);
+            std::chrono::high_resolution_clock clock{};
+            auto begin = clock.now();
+            auto result = day.get()(opts.part, real_input);
+            auto duration = clock.now() - begin;
+            std::cout << result << "\n";
+            std::cerr << "Took " << duration << "\n";
+        } catch (const std::exception& ex) {
+            std::cerr << "Error executing solution: " << ex.what() << "\n";
+            std::exit(EXIT_FAILURE);
+        }
     }
 }
