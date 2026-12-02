@@ -9,17 +9,13 @@
 constexpr size_t NCOLORS = 6;
 constexpr std::array<char, NCOLORS> COLORS{'r', 'o', 'y', 'g', 'b', 'v'};
 
-size_t color_char_to_index(char ch) {
+static size_t color_char_to_index(char ch) {
     auto it = std::find(COLORS.begin(), COLORS.end(), ch);
     if (it == COLORS.end()) {
         throw std::invalid_argument("invalid color");
     } else {
         return it - COLORS.begin();
     }
-}
-
-char index_to_color_char(size_t index) {
-    return COLORS.at(index);
 }
 
 static std::string run_part_1(const std::string& input) {
