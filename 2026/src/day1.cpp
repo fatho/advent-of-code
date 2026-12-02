@@ -1,5 +1,3 @@
-#include "day1.hpp"
-
 #include "common/parser.hpp"
 #include "common/runner.hpp"
 #include "common/util.hpp"
@@ -35,21 +33,19 @@ std::string common(const std::string& input, bool ascending) {
     }
 
     // 2. Partial sort by frequency
-    std::vector<std::pair<container_id_t, size_t>> frequency_pairs{
-        frequencies.begin(), frequencies.end()};
+    std::vector<std::pair<container_id_t, size_t>> frequency_pairs{frequencies.begin(),
+                                                                   frequencies.end()};
 
     if (frequency_pairs.size() < 3) {
         throw std::invalid_argument("not enough distinct container ids");
     }
-    std::ranges::partial_sort(frequency_pairs, frequency_pairs.begin() + 3,
-                              [ascending](auto& a, auto& b) {
-                                  return (a.second > b.second) ^ ascending;
-                              });
+    std::ranges::partial_sort(
+        frequency_pairs, frequency_pairs.begin() + 3,
+        [ascending](auto& a, auto& b) { return (a.second > b.second) ^ ascending; });
 
     // 3. Compute output
-    const int64_t result{
-        std::accumulate(frequency_pairs.begin(), frequency_pairs.begin() + 3, 1,
-                        [](auto acc, auto& item) { return acc * item.first; })};
+    const int64_t result{std::accumulate(frequency_pairs.begin(), frequency_pairs.begin() + 3, 1,
+                                         [](auto acc, auto& item) { return acc * item.first; })};
 
     return util::to_string(result);
 }
@@ -61,11 +57,11 @@ std::string run_part_1(const std::string& input) {
 std::string run_part_2(const std::string& input) {
     return common(input, true);
 }
-}  // namespace
 
-const day_impl day1{run_part_1,
-                    run_part_2,
-                    {{R"example(57
+const runner::register_day registration{1,
+                                        {run_part_1,
+                                         run_part_2,
+                                         {{R"example(57
 57
 55
 57
@@ -87,4 +83,6 @@ const day_impl day1{run_part_1,
 43
 76
 )example",
-                      {"186276", "193050"}}}};
+                                           {"186276", "193050"}}}}};
+
+}  // namespace

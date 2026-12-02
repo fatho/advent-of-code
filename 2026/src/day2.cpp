@@ -1,5 +1,3 @@
-#include "day2.hpp"
-
 #include "common/runner.hpp"
 #include "common/util.hpp"
 
@@ -15,7 +13,7 @@ namespace {
 constexpr size_t NCOLORS = 6;
 constexpr std::array<char, NCOLORS> COLORS{'r', 'o', 'y', 'g', 'b', 'v'};
 
-static size_t color_char_to_index(char ch) {
+size_t color_char_to_index(char ch) {
     const auto it = std::ranges::find(COLORS, ch);
     if (it == COLORS.end()) {
         throw std::invalid_argument("invalid color");
@@ -24,7 +22,7 @@ static size_t color_char_to_index(char ch) {
     }
 }
 
-static std::string run_part_1(const std::string& input) {
+std::string run_part_1(const std::string& input) {
     size_t current_position{0};
     size_t total_distance{0};
 
@@ -38,7 +36,7 @@ static std::string run_part_1(const std::string& input) {
     return util::to_string(total_distance);
 }
 
-static std::string run_part_2([[maybe_unused]] const std::string& input) {
+std::string run_part_2([[maybe_unused]] const std::string& input) {
     std::array<size_t, NCOLORS> fuel{0};
     for (const char ch : input) {
         fuel.at(color_char_to_index(ch)) += 1;
@@ -51,9 +49,8 @@ static std::string run_part_2([[maybe_unused]] const std::string& input) {
             continue;
         }
         // Initially move to new color
-        total_distance += check_color > current_position
-                              ? check_color - current_position
-                              : check_color + 6 - current_position;
+        total_distance += check_color > current_position ? check_color - current_position
+                                                         : check_color + 6 - current_position;
         current_position = check_color;
         // Repeat remaining instructions
         total_distance += (fuel.at(check_color) - 1) * NCOLORS;
@@ -61,17 +58,19 @@ static std::string run_part_2([[maybe_unused]] const std::string& input) {
 
     return util::to_string(total_distance);
 }
-}  // namespace
 
-const day_impl day2{run_part_1,
-                    run_part_2,
-                    {
-                        {"obbvb", {"16", std::nullopt}},
-                        {"roygbv", {"11", std::nullopt}},
-                        {"vbgyor", {"30", std::nullopt}},
-                        {"vvvvvv", {"35", std::nullopt}},
-                        {"rybryb", {std::nullopt, "32"}},
-                        {"vrvbvg", {std::nullopt, "33"}},
-                        {"groovyyoyo", {std::nullopt, "55"}},
-                        {"roygbvroygbvroygbv", {std::nullopt, "103"}},
-                    }};
+const runner::register_day registration{2,
+                                        {run_part_1,
+                                         run_part_2,
+                                         {
+                                             {"obbvb", {"16", std::nullopt}},
+                                             {"roygbv", {"11", std::nullopt}},
+                                             {"vbgyor", {"30", std::nullopt}},
+                                             {"vvvvvv", {"35", std::nullopt}},
+                                             {"rybryb", {std::nullopt, "32"}},
+                                             {"vrvbvg", {std::nullopt, "33"}},
+                                             {"groovyyoyo", {std::nullopt, "55"}},
+                                             {"roygbvroygbvroygbv", {std::nullopt, "103"}},
+                                         }}};
+
+}  // namespace
