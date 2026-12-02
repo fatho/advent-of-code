@@ -6,16 +6,16 @@
 
 class Tokenizer {
     std::string_view str;
-    std::string_view::size_type cursor;
+    std::string_view::size_type cursor{};
 
    public:
-    Tokenizer(std::string_view input) : str(input), cursor(0) {}
+    explicit Tokenizer(std::string_view input) : str(input) {}
 
     inline void expect_char(char ch) {
         if (this->cursor == str.size()) {
             throw std::invalid_argument("eof");
         }
-        if (this->str[this->cursor] == ch) {
+        if (this->str.at(this->cursor) == ch) {
             this->cursor += 1;
         } else {
             throw std::invalid_argument("no match");
@@ -23,7 +23,7 @@ class Tokenizer {
     }
 
     inline bool try_char(char ch) {
-        if (this->cursor < str.size() && this->str[this->cursor] == ch) {
+        if (this->cursor < str.size() && this->str.at(this->cursor) == ch) {
             this->cursor += 1;
             return true;
         } else {

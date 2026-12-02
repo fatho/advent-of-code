@@ -1,0 +1,31 @@
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-throwing-static-initialization,
+  clang-analyzer-*,
+  cppcoreguidelines-*,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -cppcoreguidelines-pro-bounds-pointer-arithmetic,
+  -cppcoreguidelines-pro-bounds-constant-array-index,
+  misc-*,
+  -misc-non-private-member-variables-in-classes,
+  modernize-*,
+  -modernize-use-trailing-return-type,
+  performance-*,
+  -performance-enum-size, # Case by case
+  portability-*,
+  -portability-avoid-pragma-once, # Maybe later
+  readability-*,
+  -readability-magic-numbers,
+  -readability-identifier-length
+WarningsAsErrors: ''
+HeaderFilterRegex: '.*'      # third-party code is excluded via SYSTEM in FetchContent
+FormatStyle: file
+# CheckOptions:
+#   readability-identifier-naming.NamespaceCase: lower_case
+#   readability-identifier-naming.ClassCase: CamelCase
+#   readability-identifier-naming.StructCase: CamelCase
+#   readability-identifier-naming.FunctionCase: lower_case
+#   readability-identifier-naming.VariableCase: lower_case
+#   readability-identifier-naming.PrivateMemberSuffix: _

@@ -27,10 +27,12 @@ class day_impl {
     template <typename Fun1, typename Fun2>
     day_impl(Fun1 run_part_1,
              Fun2 run_part_2,
-             std::initializer_list<example_t>&& examples)
+             std::initializer_list<example_t> examples)
         : m_part_1(run_part_1), m_part_2(run_part_2), m_examples(examples) {}
 
     std::string operator()(part_t p, const std::string& input) const;
 
-    inline const std::vector<example_t>& examples() const { return m_examples; }
+    [[nodiscard]] inline const std::vector<example_t>& examples() const {
+        return m_examples;
+    }
 };

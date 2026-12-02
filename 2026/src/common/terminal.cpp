@@ -1,5 +1,7 @@
 #include "terminal.hpp"
 
+#include <ostream>
+
 std::ostream& operator<<(std::ostream& os, const tcol& c) {
     switch (c) {
         case tcol::RESET:

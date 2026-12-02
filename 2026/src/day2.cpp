@@ -1,18 +1,22 @@
 #include "day2.hpp"
 
+#include "common/runner.hpp"
 #include "common/util.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <optional>
 #include <stdexcept>
+#include <string>
 
+namespace {
 // red (r), orange (o), yellow (y), green (g), blue (b), and violet (v)
 constexpr size_t NCOLORS = 6;
 constexpr std::array<char, NCOLORS> COLORS{'r', 'o', 'y', 'g', 'b', 'v'};
 
 static size_t color_char_to_index(char ch) {
-    auto it = std::find(COLORS.begin(), COLORS.end(), ch);
+    const auto it = std::ranges::find(COLORS, ch);
     if (it == COLORS.end()) {
         throw std::invalid_argument("invalid color");
     } else {
@@ -24,9 +28,9 @@ static std::string run_part_1(const std::string& input) {
     size_t current_position{0};
     size_t total_distance{0};
 
-    for (char ch : input) {
-        size_t next_color{color_char_to_index(ch)};
-        size_t wraparound{(current_position >= next_color) * NCOLORS};
+    for (const char ch : input) {
+        const size_t next_color{color_char_to_index(ch)};
+        const size_t wraparound{(current_position >= next_color) * NCOLORS};
         total_distance += (wraparound + next_color - current_position);
         current_position = next_color;
     }
@@ -36,14 +40,14 @@ static std::string run_part_1(const std::string& input) {
 
 static std::string run_part_2([[maybe_unused]] const std::string& input) {
     std::array<size_t, NCOLORS> fuel{0};
-    for (char ch : input) {
-        fuel[color_char_to_index(ch)] += 1;
+    for (const char ch : input) {
+        fuel.at(color_char_to_index(ch)) += 1;
     }
     size_t total_distance{0};
     size_t current_position{0};
     // Starting at red, iterate colors in reverse order
-    for (size_t check_color : {0, 5, 4, 3, 2, 1}) {
-        if (fuel[check_color] == 0) {
+    for (const size_t check_color : {0, 5, 4, 3, 2, 1}) {
+        if (fuel.at(check_color) == 0) {
             continue;
         }
         // Initially move to new color
@@ -52,11 +56,12 @@ static std::string run_part_2([[maybe_unused]] const std::string& input) {
                               : check_color + 6 - current_position;
         current_position = check_color;
         // Repeat remaining instructions
-        total_distance += (fuel[check_color] - 1) * NCOLORS;
+        total_distance += (fuel.at(check_color) - 1) * NCOLORS;
     }
 
     return util::to_string(total_distance);
 }
+}  // namespace
 
 const day_impl day2{run_part_1,
                     run_part_2,

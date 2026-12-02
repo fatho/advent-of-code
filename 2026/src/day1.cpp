@@ -1,6 +1,7 @@
 #include "day1.hpp"
 
 #include "common/parser.hpp"
+#include "common/runner.hpp"
 #include "common/util.hpp"
 
 #include <algorithm>
@@ -16,18 +17,22 @@
 
 using container_id_t = int64_t;
 
-static std::string common(const std::string& input, bool ascending) {
+namespace {
+
+std::string common(const std::string& input, bool ascending) {
     // 1. Read input and build frequency map
     Tokenizer tokenizer{input};
     std::unordered_map<container_id_t, size_t> frequencies;
-    do {
-        auto container_id{tokenizer.expect_from_chars<container_id_t>()};
+    while (!tokenizer.is_eof()) {
+        const auto container_id{tokenizer.expect_from_chars<container_id_t>()};
         auto [it, inserted] = frequencies.try_emplace(container_id, 1);
         if (!inserted) {
             it->second += 1;
         }
-    } while (tokenizer.try_char('\n') && !tokenizer.is_eof());
-    tokenizer.expect_eof();
+        if (!tokenizer.try_char('\n')) {
+            tokenizer.expect_eof();
+        }
+    }
 
     // 2. Partial sort by frequency
     std::vector<std::pair<container_id_t, size_t>> frequency_pairs{
@@ -36,26 +41,27 @@ static std::string common(const std::string& input, bool ascending) {
     if (frequency_pairs.size() < 3) {
         throw std::invalid_argument("not enough distinct container ids");
     }
-    std::partial_sort(frequency_pairs.begin(), frequency_pairs.begin() + 3,
-                      frequency_pairs.end(), [ascending](auto& a, auto& b) {
-                          return (a.second > b.second) ^ ascending;
-                      });
+    std::ranges::partial_sort(frequency_pairs, frequency_pairs.begin() + 3,
+                              [ascending](auto& a, auto& b) {
+                                  return (a.second > b.second) ^ ascending;
+                              });
 
     // 3. Compute output
-    int64_t result{
+    const int64_t result{
         std::accumulate(frequency_pairs.begin(), frequency_pairs.begin() + 3, 1,
                         [](auto acc, auto& item) { return acc * item.first; })};
 
     return util::to_string(result);
 }
 
-static std::string run_part_1(const std::string& input) {
+std::string run_part_1(const std::string& input) {
     return common(input, false);
 }
 
-static std::string run_part_2(const std::string& input) {
+std::string run_part_2(const std::string& input) {
     return common(input, true);
 }
+}  // namespace
 
 const day_impl day1{run_part_1,
                     run_part_2,

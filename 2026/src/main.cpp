@@ -4,6 +4,8 @@
 #include "day2.hpp"
 
 #include <array>
+#include <cerrno>
+#include <charconv>
 #include <chrono>
 #include <cstddef>
 #include <cstdlib>
@@ -12,13 +14,21 @@
 #include <filesystem>
 #include <format>
 #include <fstream>
+#include <functional>
+#include <iomanip>
 #include <iostream>
 #include <optional>
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <string_view>
+#include <system_error>
+#include <utility>
+#include <vector>
 
-std::array<std::reference_wrapper<const day_impl>, 2> days{day1, day2};
+const std::array<std::reference_wrapper<const day_impl>, 2> days{day1, day2};
+
+namespace {
 
 struct options {
     unsigned int day_index;
@@ -26,16 +36,27 @@ struct options {
     bool run_example;
 };
 
-options parse_options(int argc, char* argv[]) {
-    if (argc < 3 || argc > 4) {
+template <typename T>
+T parse_str(std::string_view text) {
+    T value{};
+    const auto [end, ec] =
+        std::from_chars(text.data(), text.data() + text.size(), value);
+    if (ec != std::errc{} || end != text.data() + text.size()) {
+        throw std::invalid_argument(std::format("not a number: '{}'", text));
+    }
+    return value;
+}
+
+options parse_options(const std::vector<std::string_view>& args) {
+    if (args.size() < 2 || args.size() > 4) {
         throw std::invalid_argument("wrong number of arguments");
     }
-    unsigned int day = std::stoul(argv[1]);
+    const auto day = parse_str<unsigned int>(args.at(0));
     if (day < 1 || day > days.size()) {
         throw std::invalid_argument("invalid day number");
     }
-    int part_num = std::stoi(argv[2]);
-    part_t part;
+    const auto part_num = parse_str<int>(args.at(1));
+    part_t part{};
     if (part_num == 1) {
         part = part_t::one;
     } else if (part_num == 2) {
@@ -45,23 +66,24 @@ options parse_options(int argc, char* argv[]) {
     }
 
     bool run_example = false;
-    if (argc >= 4) {
-        if (std::strcmp(argv[3], "example") == 0) {
+    if (args.size() >= 3) {
+        if (args.at(2) == "example") {
             run_example = true;
         }
     }
 
-    options opts{day - 1, part, run_example};
+    const options opts{
+        .day_index = day - 1, .part = part, .run_example = run_example};
     return opts;
 }
 
 std::string load_input_or_die(const options& opts) {
-    std::filesystem::path input_path{
+    const std::filesystem::path input_path{
         std::format("inputs/day{}.txt", opts.day_index + 1)};
 
     std::cerr << "Loading input from " << input_path << "\n";
 
-    std::ifstream input_file{input_path, std::ios::binary};
+    const std::ifstream input_file{input_path, std::ios::binary};
     if (!input_file) {
         std::cerr << tcol::RED << "Failed to open input file (" << errno
                   << "): " << std::strerror(errno) << tcol::RESET << "\n";
@@ -78,10 +100,14 @@ std::string load_input_or_die(const options& opts) {
     return std::move(input_str).str();
 }
 
+}  // namespace
+
 int main(int argc, char* argv[]) {
-    options opts;
+    const std::vector<std::string_view> args(argv + 1, argv + argc);
+
+    options opts{};
     try {
-        opts = parse_options(argc, argv);
+        opts = parse_options(args);
     } catch (const std::exception& ex) {
         std::cerr << ex.what() << "\n";
         std::cerr << "Usage: aoc2026 <DAY> <PART>" << "\n";
@@ -96,12 +122,12 @@ int main(int argc, char* argv[]) {
         size_t row{0};
         for (auto& example : day.get().examples()) {
             ++row;
-            auto check_part = [&example, &day](part_t part) {
+            const auto check_part = [&example, &day](part_t part) {
                 try {
                     const auto& expected = part == part_t::one
                                                ? example.second.first
                                                : example.second.second;
-                    auto actual = day.get()(part, example.first);
+                    const auto actual = day.get()(part, example.first);
                     if (expected.has_value()) {
                         if (actual == expected.value()) {
                             return "OK";
@@ -121,11 +147,11 @@ int main(int argc, char* argv[]) {
         }
     } else {
         try {
-            std::string real_input = load_input_or_die(opts);
-            std::chrono::high_resolution_clock clock{};
-            auto begin = clock.now();
-            auto result = day.get()(opts.part, real_input);
-            auto duration = clock.now() - begin;
+            const std::string real_input = load_input_or_die(opts);
+            const auto begin = std::chrono::high_resolution_clock::now();
+            const auto result = day.get()(opts.part, real_input);
+            const auto duration =
+                std::chrono::high_resolution_clock::now() - begin;
             std::cout << result << "\n";
             std::cerr << "Took " << duration << "\n";
         } catch (const std::exception& ex) {
