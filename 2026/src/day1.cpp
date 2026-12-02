@@ -3,9 +3,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
-#include <iostream>
 #include <numeric>
-#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <unordered_map>
@@ -13,6 +11,7 @@
 #include <vector>
 
 #include "common/parser.hpp"
+#include "common/util.hpp"
 
 using container_id_t = int64_t;
 
@@ -45,10 +44,8 @@ static std::string common(const std::string& input, bool ascending) {
     int64_t result{
         std::accumulate(frequency_pairs.begin(), frequency_pairs.begin() + 3, 1,
                         [](auto acc, auto& item) { return acc * item.first; })};
-    std::stringstream out;
-    out << result;
-    // Implement part 1 logic here
-    return std::move(out).str();
+
+    return util::to_string(result);
 }
 
 static std::string run_part_1(const std::string& input) {
