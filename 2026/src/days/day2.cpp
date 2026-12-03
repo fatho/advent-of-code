@@ -1,5 +1,4 @@
 #include <aoc/runner.hpp>
-#include <aoc/util.hpp>
 
 #include <algorithm>
 #include <array>
@@ -58,7 +57,7 @@ size_t run_part_2(std::string_view input) {
     return total_distance;
 }
 
-const aoc::register_day registration{
+const aoc::RegisterDay registration{
     2,
     run_part_1,
     run_part_2,

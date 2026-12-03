@@ -15,25 +15,26 @@ enum class part_t {
     two,
 };
 
+using day_t = size_t;
 using run_part_t = std::function<std::string(std::string_view)>;
 
-struct day_impl {
+struct DayRunner {
     run_part_t m_part_1;
     run_part_t m_part_2;
 };
 
-std::map<size_t, day_impl>& registry();
+std::map<day_t, DayRunner>& registry();
 
-std::string run(size_t day, part_t part, const std::string& input);
+std::string run(day_t day, part_t part, const std::string& input);
 
-void register_impl(size_t day, day_impl&& impl);
+void register_impl(day_t day, DayRunner&& impl);
 
 namespace detail {
 
 template <typename Run>
 auto wrap_to_string(Run run) {
     return [run = std::move(run)](std::string_view input) -> std::string {
-        auto ret = run(input);
+        const auto ret = run(input);
         if constexpr (std::is_convertible<decltype(ret), std::string>()) {
             return ret;
         } else if constexpr (std::is_integral<decltype(ret)>()) {
@@ -47,11 +48,11 @@ auto wrap_to_string(Run run) {
 }
 }  // namespace detail
 
-class register_day {
+class RegisterDay {
 public:
     template <typename Run1, typename Run2>
-    register_day(size_t day, Run1 run1, Run2 run2) {
-        day_impl impl{detail::wrap_to_string(run1), detail::wrap_to_string(run2)};
+    RegisterDay(day_t day, Run1 run1, Run2 run2) {
+        DayRunner impl{detail::wrap_to_string(run1), detail::wrap_to_string(run2)};
         register_impl(day, std::move(impl));
     }
 };

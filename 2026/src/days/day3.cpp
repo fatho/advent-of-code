@@ -60,7 +60,7 @@ ForestMap parse(std::string_view input) {
 }
 
 size_t run_part_1(std::string_view input) {
-    auto map = parse(input);
+    const auto map = parse(input);
 
     size_t num_squares{0};
     for (size_t left = 0; left < map.width - 1; ++left) {
@@ -84,7 +84,7 @@ size_t run_part_1(std::string_view input) {
 }
 
 size_t run_part_2(std::string_view input) {
-    auto map = parse(input);
+    const auto map = parse(input);
 
     size_t num_squares{0};
     for (size_t left = 0; left < map.width - 1; ++left) {
@@ -113,6 +113,6 @@ size_t run_part_2(std::string_view input) {
     return num_squares;
 }
 
-const aoc::register_day registration{3, run_part_1, run_part_2};
+const aoc::RegisterDay registration{3, run_part_1, run_part_2};
 
 }  // namespace

@@ -8,33 +8,33 @@
 namespace aoc {
 
 class Tokenizer {
-    std::string_view str;
-    std::string_view::size_type cursor{};
+    std::string_view m_str;
+    std::string_view::size_type m_cursor{};
 
 public:
-    explicit Tokenizer(std::string_view input) : str(input) {}
+    explicit Tokenizer(std::string_view input) : m_str(input) {}
 
     inline void expect_char(char ch) {
-        if (this->cursor == str.size()) {
+        if (this->m_cursor == m_str.size()) {
             throw std::invalid_argument("eof");
         }
-        if (this->str.at(this->cursor) == ch) {
-            this->cursor += 1;
+        if (this->m_str.at(this->m_cursor) == ch) {
+            this->m_cursor += 1;
         } else {
             throw std::invalid_argument("no match");
         }
     }
 
     inline bool try_char(char ch) {
-        if (this->cursor < str.size() && this->str.at(this->cursor) == ch) {
-            this->cursor += 1;
+        if (this->m_cursor < m_str.size() && this->m_str.at(this->m_cursor) == ch) {
+            this->m_cursor += 1;
             return true;
         } else {
             return false;
         }
     }
 
-    inline bool is_eof() { return this->cursor == str.size(); }
+    inline bool is_eof() { return this->m_cursor == m_str.size(); }
 
     inline void expect_eof() {
         if (!is_eof()) {
@@ -45,10 +45,10 @@ public:
     template <typename I>
     I expect_from_chars() {
         I result;
-        auto [it, ec] =
-            std::from_chars(this->str.data() + cursor, this->str.data() + this->str.size(), result);
+        auto [it, ec] = std::from_chars(this->m_str.data() + m_cursor,
+                                        this->m_str.data() + this->m_str.size(), result);
         if (ec == std::errc()) {
-            this->cursor = it - this->str.data();
+            this->m_cursor = it - this->m_str.data();
             return result;
         } else if (ec == std::errc::invalid_argument) {
             throw std::invalid_argument("invalid numeric value");

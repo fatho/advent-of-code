@@ -22,7 +22,7 @@
 
 namespace {
 
-struct options {
+struct Options {
     size_t day;
     aoc::part_t part;
 };
@@ -37,7 +37,7 @@ T parse_str(std::string_view text) {
     return value;
 }
 
-options parse_options(const std::vector<std::string_view>& args) {
+Options parse_options(const std::vector<std::string_view>& args) {
     if (args.size() != 2) {
         throw std::invalid_argument("wrong number of arguments");
     }
@@ -55,11 +55,11 @@ options parse_options(const std::vector<std::string_view>& args) {
         throw std::invalid_argument("invalid part number");
     }
 
-    const options opts{.day = day, .part = part};
+    const Options opts{.day = day, .part = part};
     return opts;
 }
 
-std::string load_input_or_die(const options& opts) {
+std::string load_input_or_die(const Options& opts) {
     const std::filesystem::path input_path{std::format("inputs/day{}.txt", opts.day)};
 
     std::cerr << "Loading input from " << input_path << "\n";
@@ -85,7 +85,7 @@ std::string load_input_or_die(const options& opts) {
 int main(int argc, char* argv[]) {
     const std::vector<std::string_view> args(argv + 1, argv + argc);
 
-    options opts{};
+    Options opts{};
     try {
         opts = parse_options(args);
     } catch (const std::exception& ex) {

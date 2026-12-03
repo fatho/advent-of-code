@@ -1,6 +1,5 @@
 #include <aoc/parser.hpp>
 #include <aoc/runner.hpp>
-#include <aoc/util.hpp>
 
 #include <algorithm>
 #include <cstdint>
@@ -58,6 +57,6 @@ int64_t run_part_2(std::string_view input) {
     return common(input, true);
 }
 
-const aoc::register_day registration{1, run_part_1, run_part_2};
+const aoc::RegisterDay registration{1, run_part_1, run_part_2};
 
 }  // namespace

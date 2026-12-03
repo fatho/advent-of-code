@@ -7,7 +7,7 @@
 
 TEST_SUITE("day02") {
     TEST_CASE("part 1 example") {
-        std::vector<std::pair<std::string, std::string>> examples{
+        const std::vector<std::pair<std::string, std::string>> examples{
             {"obbvb", "16"},
             {"roygbv", "11"},
             {"vbgyor", "30"},
@@ -18,7 +18,7 @@ TEST_SUITE("day02") {
         }
     }
     TEST_CASE("part 2 example") {
-        std::vector<std::pair<std::string, std::string>> examples{
+        const std::vector<std::pair<std::string, std::string>> examples{
             {"rybryb", "32"},
             {"vrvbvg", "33"},
             {"groovyyoyo", "55"},
