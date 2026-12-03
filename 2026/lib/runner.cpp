@@ -21,6 +21,10 @@ std::map<size_t, day_impl>& registry() {
     return storage;
 }
 
+std::string run(size_t day, part_t part, const std::string& input) {
+    return registry().at(day)(part, input);
+}
+
 register_day::register_day(size_t day, day_impl&& impl) {
     auto [it, inserted] = registry().try_emplace(day, std::move(impl));
     if (!inserted) {

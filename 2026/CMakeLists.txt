@@ -24,9 +24,23 @@ else()
   endif()
 endif()
 
+include(CTest)
+if(BUILD_TESTING)
+  include(FetchContent)
+  FetchContent_Declare(doctest
+    URL https://github.com/doctest/doctest/archive/refs/tags/v2.5.2.tar.gz  # bump to latest
+    SYSTEM)
+  FetchContent_MakeAvailable(doctest)
+  list(APPEND CMAKE_MODULE_PATH ${doctest_SOURCE_DIR}/scripts/cmake)
+endif()
+
+
 if(AOC_CLANG_TIDY)
   set(CMAKE_CXX_CLANG_TIDY clang-tidy)
 endif()
 
 add_subdirectory(lib)
 add_subdirectory(src)
+if(BUILD_TESTING)
+  add_subdirectory(tests)
+endif()

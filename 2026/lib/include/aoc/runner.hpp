@@ -42,6 +42,8 @@ public:
 
 std::map<size_t, day_impl>& registry();
 
+std::string run(size_t day, part_t part, const std::string& input);
+
 class register_day {
 public:
     register_day(size_t day, day_impl&& impl);
