@@ -22,10 +22,12 @@ Checks: >
 WarningsAsErrors: ''
 HeaderFilterRegex: '.*'      # third-party code is excluded via SYSTEM in FetchContent
 FormatStyle: file
-# CheckOptions:
-#   readability-identifier-naming.NamespaceCase: lower_case
-#   readability-identifier-naming.ClassCase: CamelCase
-#   readability-identifier-naming.StructCase: CamelCase
-#   readability-identifier-naming.FunctionCase: lower_case
-#   readability-identifier-naming.VariableCase: lower_case
-#   readability-identifier-naming.PrivateMemberSuffix: _
+CheckOptions:
+  readability-identifier-naming.NamespaceCase: lower_case
+  readability-identifier-naming.ClassCase: CamelCase
+  readability-identifier-naming.StructCase: CamelCase
+  readability-identifier-naming.FunctionCase: lower_case
+  readability-identifier-naming.VariableCase: lower_case
+  readability-identifier-naming.GlobalConstexprVariableCase: UPPER_CASE
+  readability-identifier-naming.PrivateMemberPrefix: m_
+  readability-identifier-naming.PrivateMemberCase: lower_case
