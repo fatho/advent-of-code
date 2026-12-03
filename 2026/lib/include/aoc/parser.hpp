@@ -34,7 +34,9 @@ public:
         }
     }
 
-    inline bool is_eof() { return this->m_cursor == m_str.size(); }
+    inline bool is_eof() {
+        return this->m_cursor == m_str.size();
+    }
 
     inline void expect_eof() {
         if (!is_eof()) {
@@ -45,8 +47,9 @@ public:
     template <typename I>
     I expect_from_chars() {
         I result;
-        auto [it, ec] = std::from_chars(this->m_str.data() + m_cursor,
-                                        this->m_str.data() + this->m_str.size(), result);
+        auto [it, ec] = std::from_chars(
+            this->m_str.data() + m_cursor, this->m_str.data() + this->m_str.size(), result
+        );
         if (ec == std::errc()) {
             this->m_cursor = it - this->m_str.data();
             return result;

@@ -50,8 +50,8 @@ std::ostream& operator<<(std::ostream& out, const PrintUsage& usage) {
     out << def.if_color(AnsiColor::BoldWhite);
     out << "USAGE:" << def.if_color(AnsiColor::Reset) << "\n    " << def.prog_name;
     if (def.options.end() != std::ranges::find_if(def.options, [](const auto& opt) {
-            return opt.default_value.has_value();
-        })) {
+        return opt.default_value.has_value();
+    })) {
         out << " [OPTIONS]";
     }
     for (auto& opt : def.options) {
@@ -147,8 +147,9 @@ void CliDef::parse_or_die(int argc, char* argv[]) const {  // NOLINT
 
 void CliDef::parse_or_die(const std::span<const std::string_view> args) const {
     // Handle special options --help/--version
-    const auto special_arg = std::ranges::find_if(
-        args, [](auto& arg) { return arg == "--help" || arg == "--version" || arg == "--"; });
+    const auto special_arg = std::ranges::find_if(args, [](auto& arg) {
+        return arg == "--help" || arg == "--version" || arg == "--";
+    });
     if (special_arg != args.end()) {
         if (*special_arg == "--help") {
             std::cout << *this << "\n";
@@ -201,8 +202,12 @@ void CliDef::parse_or_die(const std::span<const std::string_view> args) const {
         if (opt_counts.at(&opt - options.data()) == 0) {
             if (opt.default_value.has_value()) {
                 if (!opt.target(opt.default_value.value())) {
-                    die_with_help(*this, "invalid default value for option {}: {}", opt.long_opt,
-                                  opt.default_value.value());
+                    die_with_help(
+                        *this,
+                        "invalid default value for option {}: {}",
+                        opt.long_opt,
+                        opt.default_value.value()
+                    );
                 }
             } else {
                 die_with_help(*this, "missing required option {}", opt.long_opt);

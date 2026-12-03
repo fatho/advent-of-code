@@ -33,9 +33,11 @@ auto wrap_to_string(Run run) {
         } else if constexpr (std::is_integral<decltype(ret)>()) {
             return std::to_string(ret);
         } else {
-            static_assert(false,
-                          "Invalid return type from solver function: must be convertible to "
-                          "std::string or an integral type");
+            static_assert(
+                false,
+                "Invalid return type from solver function: must be convertible to "
+                "std::string or an integral type"
+            );
         }
     };
 }

@@ -32,19 +32,25 @@ int64_t common(std::string_view input, bool ascending) {
     }
 
     // 2. Partial sort by frequency
-    std::vector<std::pair<container_id_t, size_t>> frequency_pairs{frequencies.begin(),
-                                                                   frequencies.end()};
+    std::vector<std::pair<container_id_t, size_t>> frequency_pairs{
+        frequencies.begin(), frequencies.end()
+    };
 
     if (frequency_pairs.size() < 3) {
         throw std::invalid_argument("not enough distinct container ids");
     }
     std::ranges::partial_sort(
-        frequency_pairs, frequency_pairs.begin() + 3,
-        [ascending](auto& a, auto& b) { return (a.second > b.second) ^ ascending; });
+        frequency_pairs, frequency_pairs.begin() + 3, [ascending](auto& a, auto& b) {
+        return (a.second > b.second) ^ ascending;
+    }
+    );
 
     // 3. Compute output
-    const int64_t result{std::accumulate(frequency_pairs.begin(), frequency_pairs.begin() + 3, 1,
-                                         [](auto acc, auto& item) { return acc * item.first; })};
+    const int64_t result{std::accumulate(
+        frequency_pairs.begin(), frequency_pairs.begin() + 3, 1, [](auto acc, auto& item) {
+        return acc * item.first;
+    }
+    )};
 
     return result;
 }

@@ -33,26 +33,31 @@ ForestMap parse(std::string_view input) {
         }
         char ch = input.at(cursor);
         switch (ch) {
-            case '.':
-                map.data.push_back(ForestCell::Ground);
-                break;
-            case '#':
-                map.data.push_back(ForestCell::Tree);
-                break;
-            case '\n':
-                if (last_line_start == 0) {
-                    map.width = cursor;
-                } else {
-                    if (cursor - last_line_start != map.width) {
-                        throw std::invalid_argument(
-                            std::format("map unevenly sized {} != {} at position {}", map.width,
-                                        cursor - last_line_start, cursor));
-                    }
+        case '.':
+            map.data.push_back(ForestCell::Ground);
+            break;
+        case '#':
+            map.data.push_back(ForestCell::Tree);
+            break;
+        case '\n':
+            if (last_line_start == 0) {
+                map.width = cursor;
+            } else {
+                if (cursor - last_line_start != map.width) {
+                    throw std::invalid_argument(
+                        std::format(
+                            "map unevenly sized {} != {} at position {}",
+                            map.width,
+                            cursor - last_line_start,
+                            cursor
+                        )
+                    );
                 }
-                last_line_start = cursor + 1;
-                break;
-            default:
-                throw std::invalid_argument(std::format("invalid char in input {}", ch));
+            }
+            last_line_start = cursor + 1;
+            break;
+        default:
+            throw std::invalid_argument(std::format("invalid char in input {}", ch));
         }
         ++cursor;
     }
@@ -70,10 +75,11 @@ size_t run_part_1(std::string_view input) {
                 continue;
             }
             for (size_t square_size = 1;
-                 left + square_size < map.width && top + square_size < map.height; ++square_size) {
-                if (map.cell(left + square_size, top) == ForestCell::Tree &&
-                    map.cell(left, top + square_size) == ForestCell::Tree &&
-                    map.cell(left + square_size, top + square_size) == ForestCell::Tree) {
+                left + square_size < map.width && top + square_size < map.height;
+                ++square_size) {
+                if (map.cell(left + square_size, top) == ForestCell::Tree
+                    && map.cell(left, top + square_size) == ForestCell::Tree
+                    && map.cell(left + square_size, top + square_size) == ForestCell::Tree) {
                     num_squares += 1;
                 }
             }
@@ -95,14 +101,15 @@ size_t run_part_2(std::string_view input) {
             }
             // Check all integer vectors in a 90 degree range towards the "top right" corner
             for (size_t square_x = 1; left + square_x < map.width && top + square_x < map.height;
-                 ++square_x) {
+                ++square_x) {
                 for (size_t square_y = 0;
-                     left >= square_y && top + square_x + square_y < map.height; ++square_y) {
+                    left >= square_y && top + square_x + square_y < map.height;
+                    ++square_y) {
                     // Finally check the square defined by the top-left corner and the vector
-                    if (map.cell(left + square_x, top + square_y) == ForestCell::Tree &&
-                        map.cell(left + square_x - square_y, top + square_x + square_y) ==
-                            ForestCell::Tree &&
-                        map.cell(left - square_y, top + square_x) == ForestCell::Tree) {
+                    if (map.cell(left + square_x, top + square_y) == ForestCell::Tree
+                        && map.cell(left + square_x - square_y, top + square_x + square_y)
+                               == ForestCell::Tree
+                        && map.cell(left - square_y, top + square_x) == ForestCell::Tree) {
                         num_squares += 1;
                     }
                 }

@@ -1,10 +1,32 @@
-BasedOnStyle: Chromium
-IndentWidth: 4
+BasedOnStyle: LLVM
 Standard: c++23
-AccessModifierOffset: -4
+IndentWidth: 4
+ContinuationIndentWidth: 4
 ColumnLimit: 100
+Cpp11BracedListStyle: FunctionCall
+AlignAfterOpenBracket: false
+BreakAfterOpenBracketFunction: true
+BreakBeforeCloseBracketFunction: true
+BreakAfterOpenBracketBracedList: true
+BreakBeforeCloseBracketBracedList: true
+PackArguments:
+  BinPack: OnePerLine
+PackParameters:
+  BinPack: OnePerLine
+LambdaBodyIndentation: OuterScope
+AccessModifierOffset: -4
+DerivePointerAlignment: false
+PointerAlignment: Left
 InsertNewlineAtEOF: true
 IncludeBlocks: Regroup
+BreakTemplateDeclarations: Yes
+AllowAllArgumentsOnNextLine: true
+AllowAllParametersOfDeclarationOnNextLine: true
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+BreakBeforeBinaryOperators: NonAssignment
+SpacesBeforeTrailingComments: 2
 IncludeCategories:
   - { Regex: '^"',                  Priority: 1 }
   - { Regex: '^<(gtest|gmock)/',    Priority: 2 }
