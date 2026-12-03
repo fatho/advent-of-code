@@ -3,7 +3,6 @@
 #include <cstddef>
 #include <format>
 #include <stdexcept>
-#include <string>
 #include <string_view>
 #include <vector>
 
@@ -60,7 +59,7 @@ ForestMap parse(std::string_view input) {
     return map;
 }
 
-std::string run_part_1(const std::string& input) {
+size_t run_part_1(std::string_view input) {
     auto map = parse(input);
 
     size_t num_squares{0};
@@ -81,10 +80,10 @@ std::string run_part_1(const std::string& input) {
         }
     }
 
-    return std::format("{}", num_squares);
+    return num_squares;
 }
 
-std::string run_part_2([[maybe_unused]] const std::string& input) {
+size_t run_part_2(std::string_view input) {
     auto map = parse(input);
 
     size_t num_squares{0};
@@ -111,7 +110,7 @@ std::string run_part_2([[maybe_unused]] const std::string& input) {
         }
     }
 
-    return std::format("{}", num_squares);
+    return num_squares;
 }
 
 const aoc::register_day registration{3, run_part_1, run_part_2};

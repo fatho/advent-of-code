@@ -5,7 +5,7 @@
 #include <array>
 #include <cstddef>
 #include <stdexcept>
-#include <string>
+#include <string_view>
 
 namespace {
 // red (r), orange (o), yellow (y), green (g), blue (b), and violet (v)
@@ -21,7 +21,7 @@ size_t color_char_to_index(char ch) {
     }
 }
 
-std::string run_part_1(const std::string& input) {
+size_t run_part_1(std::string_view input) {
     size_t current_position{0};
     size_t total_distance{0};
 
@@ -32,10 +32,10 @@ std::string run_part_1(const std::string& input) {
         current_position = next_color;
     }
 
-    return aoc::to_string(total_distance);
+    return total_distance;
 }
 
-std::string run_part_2([[maybe_unused]] const std::string& input) {
+size_t run_part_2(std::string_view input) {
     std::array<size_t, NCOLORS> fuel{0};
     for (const char ch : input) {
         fuel.at(color_char_to_index(ch)) += 1;
@@ -55,7 +55,7 @@ std::string run_part_2([[maybe_unused]] const std::string& input) {
         total_distance += (fuel.at(check_color) - 1) * NCOLORS;
     }
 
-    return aoc::to_string(total_distance);
+    return total_distance;
 }
 
 const aoc::register_day registration{

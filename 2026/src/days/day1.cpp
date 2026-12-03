@@ -8,7 +8,7 @@
 #include <cstdlib>
 #include <numeric>
 #include <stdexcept>
-#include <string>
+#include <string_view>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -17,7 +17,7 @@ using container_id_t = int64_t;
 
 namespace {
 
-std::string common(const std::string& input, bool ascending) {
+int64_t common(std::string_view input, bool ascending) {
     // 1. Read input and build frequency map
     aoc::Tokenizer tokenizer{input};
     std::unordered_map<container_id_t, size_t> frequencies;
@@ -47,14 +47,14 @@ std::string common(const std::string& input, bool ascending) {
     const int64_t result{std::accumulate(frequency_pairs.begin(), frequency_pairs.begin() + 3, 1,
                                          [](auto acc, auto& item) { return acc * item.first; })};
 
-    return aoc::to_string(result);
+    return result;
 }
 
-std::string run_part_1(const std::string& input) {
+int64_t run_part_1(std::string_view input) {
     return common(input, false);
 }
 
-std::string run_part_2(const std::string& input) {
+int64_t run_part_2(std::string_view input) {
     return common(input, true);
 }
 
