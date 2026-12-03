@@ -29,7 +29,7 @@ TEST_SUITE("day03") {
 .##.#)",
         };
         for (const auto& map : one_square) {
-            CHECK(aoc::run(3, aoc::part_t::one, map) == "1");
+            CHECK(aoc::run(3, 1, map) == "1");
         }
     }
     TEST_CASE("part 1 - two squares") {
@@ -57,7 +57,7 @@ TEST_SUITE("day03") {
 ..##.)",
         };
         for (const auto& map : two_squares) {
-            CHECK(aoc::run(3, aoc::part_t::one, map) == "2");
+            CHECK(aoc::run(3, 1, map) == "2");
         }
     }
     TEST_CASE("part 1 - five squares") {
@@ -69,7 +69,7 @@ TEST_SUITE("day03") {
 #.#.#)",
         };
         for (const auto& map : five_squares) {
-            CHECK(aoc::run(3, aoc::part_t::one, map) == "5");
+            CHECK(aoc::run(3, 1, map) == "5");
         }
     }
     TEST_CASE("part 1 - 30 squares") {
@@ -81,7 +81,7 @@ TEST_SUITE("day03") {
 #####)",
         };
         for (const auto& map : thirty_squares) {
-            CHECK(aoc::run(3, aoc::part_t::one, map) == "30");
+            CHECK(aoc::run(3, 1, map) == "30");
         }
     }
 
@@ -111,7 +111,7 @@ TEST_SUITE("day03") {
 ..#....)",
         };
         for (const auto& map : one_square) {
-            CHECK(aoc::run(3, aoc::part_t::two, map) == "1");
+            CHECK(aoc::run(3, 2, map) == "1");
         }
     }
     TEST_CASE("part 2 - six squares") {
@@ -132,7 +132,7 @@ TEST_SUITE("day03") {
 ....#..)",
         };
         for (const auto& map : six_squares) {
-            CHECK(aoc::run(3, aoc::part_t::two, map) == "6");
+            CHECK(aoc::run(3, 2, map) == "6");
         }
     }
     TEST_CASE("part 2 - five squares") {
@@ -144,7 +144,7 @@ TEST_SUITE("day03") {
 .##.#)",
         };
         for (const auto& map : five_squares) {
-            CHECK(aoc::run(3, aoc::part_t::two, map) == "5");
+            CHECK(aoc::run(3, 2, map) == "5");
         }
     }
     TEST_CASE("part 2 - 196 squares") {
@@ -158,7 +158,7 @@ TEST_SUITE("day03") {
 #######)",
         };
         for (const auto& map : many_squares) {
-            CHECK(aoc::run(3, aoc::part_t::two, map) == "196");
+            CHECK(aoc::run(3, 2, map) == "196");
         }
     }
 }

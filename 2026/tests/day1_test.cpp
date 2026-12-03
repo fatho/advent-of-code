@@ -26,9 +26,9 @@ TEST_SUITE("day01") {
 )";
 
     TEST_CASE("part 1 example") {
-        CHECK(aoc::run(1, aoc::part_t::one, example) == "186276");
+        CHECK(aoc::run(1, 1, example) == "186276");
     }
     TEST_CASE("part 2 example") {
-        CHECK(aoc::run(1, aoc::part_t::two, example) == "193050");
+        CHECK(aoc::run(1, 2, example) == "193050");
     }
 }

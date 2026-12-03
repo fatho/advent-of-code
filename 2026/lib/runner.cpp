@@ -3,26 +3,29 @@
 #include <cstdlib>
 #include <iostream>
 #include <map>
+#include <stdexcept>
 #include <string>
 #include <utility>
 
 namespace aoc {
 
-std::map<size_t, DayRunner>& registry() {
-    static std::map<size_t, DayRunner> storage;
+std::map<int, DayRunner>& registry() {
+    static std::map<int, DayRunner> storage;
     return storage;
 }
 
-std::string run(size_t day, part_t part, const std::string& input) {
+std::string run(int day, int part, const std::string& input) {
     const auto impl = registry().at(day);
-    if (part == part_t::one) {
+    if (part == 1) {
         return impl.m_part_1(input);
-    } else {
+    } else if (part == 2) {
         return impl.m_part_2(input);
+    } else {
+        throw std::invalid_argument("part must be 1 or 2");
     }
 }
 
-void register_impl(size_t day, DayRunner&& impl) {
+void register_impl(int day, DayRunner&& impl) {
     auto [it, inserted] = registry().try_emplace(day, std::move(impl));
     if (!inserted) {
         std::cerr << "Day already registered " << day << "\n";

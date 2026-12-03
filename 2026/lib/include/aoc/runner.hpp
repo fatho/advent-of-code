@@ -1,6 +1,5 @@
 #pragma once
 
-#include <cstddef>
 #include <functional>
 #include <map>
 #include <string>
@@ -10,12 +9,6 @@
 
 namespace aoc {
 
-enum class part_t {
-    one,
-    two,
-};
-
-using day_t = size_t;
 using run_part_t = std::function<std::string(std::string_view)>;
 
 struct DayRunner {
@@ -23,11 +16,11 @@ struct DayRunner {
     run_part_t m_part_2;
 };
 
-std::map<day_t, DayRunner>& registry();
+std::map<int, DayRunner>& registry();
 
-std::string run(day_t day, part_t part, const std::string& input);
+std::string run(int day, int part, const std::string& input);
 
-void register_impl(day_t day, DayRunner&& impl);
+void register_impl(int day, DayRunner&& impl);
 
 namespace detail {
 
@@ -51,7 +44,7 @@ auto wrap_to_string(Run run) {
 class RegisterDay {
 public:
     template <typename Run1, typename Run2>
-    RegisterDay(day_t day, Run1 run1, Run2 run2) {
+    RegisterDay(int day, Run1 run1, Run2 run2) {
         DayRunner impl{detail::wrap_to_string(run1), detail::wrap_to_string(run2)};
         register_impl(day, std::move(impl));
     }

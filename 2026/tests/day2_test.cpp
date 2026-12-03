@@ -14,7 +14,7 @@ TEST_SUITE("day02") {
             {"vvvvvv", "35"},
         };
         for (auto [input, output] : examples) {
-            CHECK(aoc::run(2, aoc::part_t::one, input) == output);
+            CHECK(aoc::run(2, 1, input) == output);
         }
     }
     TEST_CASE("part 2 example") {
@@ -25,7 +25,7 @@ TEST_SUITE("day02") {
             {"roygbvroygbvroygbv", "103"},
         };
         for (auto [input, output] : examples) {
-            CHECK(aoc::run(2, aoc::part_t::two, input) == output);
+            CHECK(aoc::run(2, 2, input) == output);
         }
     }
 }

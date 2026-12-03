@@ -1,11 +1,10 @@
-#include "aoc/util.hpp"
+#include "aoc/cli.hpp"
 
 #include <aoc/runner.hpp>
 #include <aoc/terminal.hpp>
 
 #include <cerrno>
 #include <chrono>
-#include <cstddef>
 #include <cstdlib>
 #include <cstring>
 #include <exception>
@@ -14,40 +13,15 @@
 #include <fstream>
 #include <iostream>
 #include <sstream>
-#include <stdexcept>
 #include <string>
-#include <string_view>
 #include <utility>
-#include <vector>
 
 namespace {
 
 struct Options {
-    size_t day;
-    aoc::part_t part;
+    int day;
+    int part;
 };
-
-Options parse_options(const std::vector<std::string_view>& args) {
-    if (args.size() != 2) {
-        throw std::invalid_argument("wrong number of arguments");
-    }
-    const auto day = aoc::parse_str<unsigned int>(args.at(0));
-    if (!aoc::registry().contains(day)) {
-        throw std::invalid_argument("invalid day number");
-    }
-    const auto part_num = aoc::parse_str<int>(args.at(1));
-    aoc::part_t part{};
-    if (part_num == 1) {
-        part = aoc::part_t::one;
-    } else if (part_num == 2) {
-        part = aoc::part_t::two;
-    } else {
-        throw std::invalid_argument("invalid part number");
-    }
-
-    const Options opts{.day = day, .part = part};
-    return opts;
-}
 
 std::string load_input_or_die(const Options& opts) {
     const std::filesystem::path input_path{std::format("inputs/day{}.txt", opts.day)};
@@ -56,15 +30,15 @@ std::string load_input_or_die(const Options& opts) {
 
     const std::ifstream input_file{input_path, std::ios::binary};
     if (!input_file) {
-        std::cerr << tcol::RED << "Failed to open input file (" << errno
-                  << "): " << std::strerror(errno) << tcol::RESET << "\n";
+        std::cerr << AnsiColor::Red << "Failed to open input file (" << errno
+                  << "): " << std::strerror(errno) << AnsiColor::Reset << "\n";
         std::exit(EXIT_FAILURE);
     }
     std::stringstream input_str;
     input_str << input_file.rdbuf();
     if (input_file.bad()) {
-        std::cerr << tcol::RED << "I/O error while reading input file (" << errno
-                  << "): " << std::strerror(errno) << tcol::RESET << "\n";
+        std::cerr << AnsiColor::Red << "I/O error while reading input file (" << errno
+                  << "): " << std::strerror(errno) << AnsiColor::Reset << "\n";
         std::exit(EXIT_FAILURE);
     }
     return std::move(input_str).str();
@@ -73,26 +47,37 @@ std::string load_input_or_die(const Options& opts) {
 }  // namespace
 
 int main(int argc, char* argv[]) {
-    const std::vector<std::string_view> args(argv + 1, argv + argc);
+    Options options{};
+    const aoc::CliDef argparse{
+        .prog_name = "aoc",
+        .prog_version = "0.1",
+        .prog_description = "Solution runner for Advent of Code 2026",
+        .options = {aoc::OptionDef{
+                        .long_opt = "--day",
+                        .metavar = "day",
+                        .description = "Select a day to run (1-12).",
+                        .target = aoc::mk_int_arg(
+                            options.day, [](auto day) { return aoc::registry().contains(day); })},
+                    aoc::OptionDef{.long_opt = "--part",
+                                   .metavar = "part",
+                                   .description = "Select a part to run (1 or 2).",
+                                   .target = aoc::mk_int_arg(options.part, [](auto part) {
+                                       return part == 1 || part == 2;
+                                   })}}};
+    ;
 
-    Options opts{};
-    try {
-        opts = parse_options(args);
-    } catch (const std::exception& ex) {
-        std::cerr << ex.what() << "\n";
-        std::cerr << "Usage: aoc2026 <DAY> <PART>" << "\n";
-        std::exit(EXIT_FAILURE);
-    }
+    argparse.parse_or_die(argc, argv);
 
     try {
-        const std::string real_input = load_input_or_die(opts);
+        const std::string real_input = load_input_or_die(options);
         const auto begin = std::chrono::high_resolution_clock::now();
-        const auto result = aoc::run(opts.day, opts.part, real_input);
+        const auto result = aoc::run(options.day, options.part, real_input);
         const auto duration = std::chrono::high_resolution_clock::now() - begin;
         std::cout << result << "\n";
         std::cerr << "Took " << duration << "\n";
     } catch (const std::exception& ex) {
-        std::cerr << tcol::RED << "Error executing solution: " << ex.what() << tcol::RESET << "\n";
+        std::cerr << AnsiColor::Red << "Error executing solution: " << ex.what() << AnsiColor::Reset
+                  << "\n";
         std::exit(EXIT_FAILURE);
     }
 }
