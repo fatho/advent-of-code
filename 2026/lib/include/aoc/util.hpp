@@ -4,7 +4,7 @@
 #include <string>
 #include <utility>
 
-namespace util {
+namespace aoc {
 
 template <typename T>
 std::string to_string(T val) {
@@ -13,4 +13,4 @@ std::string to_string(T val) {
     return std::move(out).str();
 }
 
-}  // namespace util
+}  // namespace aoc

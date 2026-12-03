@@ -13,6 +13,6 @@ std::string run_part_2([[maybe_unused]] const std::string& input) {
     throw std::invalid_argument("not implemented");
 }
 
-const runner::register_day registration{3, {run_part_1, run_part_2, {}}};
+const aoc::register_day registration{3, run_part_1, run_part_2};
 
 }  // namespace

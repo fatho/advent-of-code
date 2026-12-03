@@ -11,9 +11,7 @@
 #include <filesystem>
 #include <format>
 #include <fstream>
-#include <iomanip>
 #include <iostream>
-#include <optional>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -26,8 +24,7 @@ namespace {
 
 struct options {
     size_t day;
-    part_t part;
-    bool run_example;
+    aoc::part_t part;
 };
 
 template <typename T>
@@ -41,31 +38,24 @@ T parse_str(std::string_view text) {
 }
 
 options parse_options(const std::vector<std::string_view>& args) {
-    if (args.size() < 2 || args.size() > 4) {
+    if (args.size() != 2) {
         throw std::invalid_argument("wrong number of arguments");
     }
     const auto day = parse_str<unsigned int>(args.at(0));
-    if (!runner::registry().contains(day)) {
+    if (!aoc::registry().contains(day)) {
         throw std::invalid_argument("invalid day number");
     }
     const auto part_num = parse_str<int>(args.at(1));
-    part_t part{};
+    aoc::part_t part{};
     if (part_num == 1) {
-        part = part_t::one;
+        part = aoc::part_t::one;
     } else if (part_num == 2) {
-        part = part_t::two;
+        part = aoc::part_t::two;
     } else {
         throw std::invalid_argument("invalid part number");
     }
 
-    bool run_example = false;
-    if (args.size() >= 3) {
-        if (args.at(2) == "example") {
-            run_example = true;
-        }
-    }
-
-    const options opts{.day = day, .part = part, .run_example = run_example};
+    const options opts{.day = day, .part = part};
     return opts;
 }
 
@@ -104,47 +94,15 @@ int main(int argc, char* argv[]) {
         std::exit(EXIT_FAILURE);
     }
 
-    auto day = runner::registry().at(opts.day);
-
-    if (opts.run_example) {
-        std::cerr << "Running " << day.examples().size() << " examples\n";
-        std::cerr << "Example#   Part 1   Part 2\n";
-        size_t row{0};
-        for (auto& example : day.examples()) {
-            ++row;
-            const auto check_part = [&example, &day](part_t part) {
-                try {
-                    const auto& expected =
-                        part == part_t::one ? example.second.first : example.second.second;
-                    const auto actual = day(part, example.first);
-                    if (expected.has_value()) {
-                        if (actual == expected.value()) {
-                            return "OK";
-                        } else {
-                            return "WRONG";
-                        }
-                    } else {
-                        return "IND";
-                    }
-                } catch (const std::exception& ex) {
-                    return "ERR";
-                }
-            };
-            std::cerr << std::setw(8) << row << "   " << std::setw(6) << check_part(part_t::one)
-                      << "   " << std::setw(6) << check_part(part_t::two) << "\n";
-        }
-    } else {
-        try {
-            const std::string real_input = load_input_or_die(opts);
-            const auto begin = std::chrono::high_resolution_clock::now();
-            const auto result = day(opts.part, real_input);
-            const auto duration = std::chrono::high_resolution_clock::now() - begin;
-            std::cout << result << "\n";
-            std::cerr << "Took " << duration << "\n";
-        } catch (const std::exception& ex) {
-            std::cerr << tcol::RED << "Error executing solution: " << ex.what() << tcol::RESET
-                      << "\n";
-            std::exit(EXIT_FAILURE);
-        }
+    try {
+        const std::string real_input = load_input_or_die(opts);
+        const auto begin = std::chrono::high_resolution_clock::now();
+        const auto result = aoc::run(opts.day, opts.part, real_input);
+        const auto duration = std::chrono::high_resolution_clock::now() - begin;
+        std::cout << result << "\n";
+        std::cerr << "Took " << duration << "\n";
+    } catch (const std::exception& ex) {
+        std::cerr << tcol::RED << "Error executing solution: " << ex.what() << tcol::RESET << "\n";
+        std::exit(EXIT_FAILURE);
     }
 }

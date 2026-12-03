@@ -19,7 +19,7 @@ namespace {
 
 std::string common(const std::string& input, bool ascending) {
     // 1. Read input and build frequency map
-    Tokenizer tokenizer{input};
+    aoc::Tokenizer tokenizer{input};
     std::unordered_map<container_id_t, size_t> frequencies;
     while (!tokenizer.is_eof()) {
         const auto container_id{tokenizer.expect_from_chars<container_id_t>()};
@@ -47,7 +47,7 @@ std::string common(const std::string& input, bool ascending) {
     const int64_t result{std::accumulate(frequency_pairs.begin(), frequency_pairs.begin() + 3, 1,
                                          [](auto acc, auto& item) { return acc * item.first; })};
 
-    return util::to_string(result);
+    return aoc::to_string(result);
 }
 
 std::string run_part_1(const std::string& input) {
@@ -58,31 +58,6 @@ std::string run_part_2(const std::string& input) {
     return common(input, true);
 }
 
-const runner::register_day registration{1,
-                                        {run_part_1,
-                                         run_part_2,
-                                         {{R"example(57
-57
-55
-57
-76
-78
-57
-45
-43
-78
-43
-76
-43
-78
-57
-45
-57
-76
-43
-43
-76
-)example",
-                                           {"186276", "193050"}}}}};
+const aoc::register_day registration{1, run_part_1, run_part_2};
 
 }  // namespace

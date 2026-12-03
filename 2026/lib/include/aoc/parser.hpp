@@ -5,6 +5,8 @@
 #include <string_view>
 #include <system_error>
 
+namespace aoc {
+
 class Tokenizer {
     std::string_view str;
     std::string_view::size_type cursor{};
@@ -57,3 +59,5 @@ public:
         }
     }
 };
+
+}  // namespace aoc

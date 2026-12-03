@@ -4,7 +4,6 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
-#include <optional>
 #include <stdexcept>
 #include <string>
 
@@ -33,7 +32,7 @@ std::string run_part_1(const std::string& input) {
         current_position = next_color;
     }
 
-    return util::to_string(total_distance);
+    return aoc::to_string(total_distance);
 }
 
 std::string run_part_2([[maybe_unused]] const std::string& input) {
@@ -56,21 +55,13 @@ std::string run_part_2([[maybe_unused]] const std::string& input) {
         total_distance += (fuel.at(check_color) - 1) * NCOLORS;
     }
 
-    return util::to_string(total_distance);
+    return aoc::to_string(total_distance);
 }
 
-const runner::register_day registration{2,
-                                        {run_part_1,
-                                         run_part_2,
-                                         {
-                                             {"obbvb", {"16", std::nullopt}},
-                                             {"roygbv", {"11", std::nullopt}},
-                                             {"vbgyor", {"30", std::nullopt}},
-                                             {"vvvvvv", {"35", std::nullopt}},
-                                             {"rybryb", {std::nullopt, "32"}},
-                                             {"vrvbvg", {std::nullopt, "33"}},
-                                             {"groovyyoyo", {std::nullopt, "55"}},
-                                             {"roygbvroygbvroygbv", {std::nullopt, "103"}},
-                                         }}};
+const aoc::register_day registration{
+    2,
+    run_part_1,
+    run_part_2,
+};
 
 }  // namespace

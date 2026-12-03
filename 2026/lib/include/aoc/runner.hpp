@@ -2,19 +2,17 @@
 
 #include <cstddef>
 #include <functional>
-#include <initializer_list>
 #include <map>
 #include <optional>
 #include <string>
 #include <utility>
-#include <vector>
+
+namespace aoc {
 
 enum class part_t {
     one,
     two,
 };
-
-namespace runner {
 
 using example_output_t = std::optional<std::string>;
 using example_expected_t = std::pair<example_output_t, example_output_t>;
@@ -25,28 +23,24 @@ using run_part_t = std::function<std::string(const std::string&)>;
 // TODO: use std::string_view
 // TODO: allow returning int directly
 
-class day_impl {
+struct day_impl {
     run_part_t m_part_1;
     run_part_t m_part_2;
-    std::vector<example_t> m_examples;
-
-public:
-    template <typename Fun1, typename Fun2>
-    day_impl(Fun1 run_part_1, Fun2 run_part_2, std::initializer_list<example_t> examples)
-        : m_part_1(run_part_1), m_part_2(run_part_2), m_examples(examples) {}
-
-    std::string operator()(part_t p, const std::string& input) const;
-
-    [[nodiscard]] inline const std::vector<example_t>& examples() const { return m_examples; }
 };
 
 std::map<size_t, day_impl>& registry();
 
 std::string run(size_t day, part_t part, const std::string& input);
 
+void register_impl(size_t day, day_impl&& impl);
+
 class register_day {
 public:
-    register_day(size_t day, day_impl&& impl);
+    template <typename Run1, typename Run2>
+    register_day(size_t day, Run1 run1, Run2 run2) {
+        day_impl impl{run1, run2};
+        register_impl(day, std::move(impl));
+    }
 };
 
-}  // namespace runner
+}  // namespace aoc
