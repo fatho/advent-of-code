@@ -52,18 +52,24 @@ int main(int argc, char* argv[]) {
         .prog_name = "aoc",
         .prog_version = "0.1",
         .prog_description = "Solution runner for Advent of Code 2026",
-        .options = {aoc::OptionDef{
-                        .long_opt = "--day",
-                        .metavar = "day",
-                        .description = "Select a day to run (1-12).",
-                        .target = aoc::mk_int_arg(
-                            options.day, [](auto day) { return aoc::registry().contains(day); })},
-                    aoc::OptionDef{.long_opt = "--part",
-                                   .metavar = "part",
-                                   .description = "Select a part to run (1 or 2).",
-                                   .target = aoc::mk_int_arg(options.part, [](auto part) {
-                                       return part == 1 || part == 2;
-                                   })}}};
+        .options =
+            {
+                aoc::OptionDef{
+                    .long_opt = "--day",
+                    .metavar = "day",
+                    .description = "Select a day to run (1-12).",
+                    .target = aoc::mk_int_arg(
+                        options.day, [](auto day) { return aoc::registry().contains(day); }),
+                },
+                aoc::OptionDef{
+                    .long_opt = "--part",
+                    .metavar = "part",
+                    .description = "Select a part to run (1 or 2).",
+                    .target = aoc::mk_int_arg(options.part,
+                                              [](auto part) { return part == 1 || part == 2; }),
+                },
+            },
+    };
     ;
 
     argparse.parse_or_die(argc, argv);
