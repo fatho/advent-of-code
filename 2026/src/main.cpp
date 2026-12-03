@@ -1,8 +1,9 @@
+#include "aoc/util.hpp"
+
 #include <aoc/runner.hpp>
 #include <aoc/terminal.hpp>
 
 #include <cerrno>
-#include <charconv>
 #include <chrono>
 #include <cstddef>
 #include <cstdlib>
@@ -16,7 +17,6 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
-#include <system_error>
 #include <utility>
 #include <vector>
 
@@ -27,25 +27,15 @@ struct Options {
     aoc::part_t part;
 };
 
-template <typename T>
-T parse_str(std::string_view text) {
-    T value{};
-    const auto [end, ec] = std::from_chars(text.data(), text.data() + text.size(), value);
-    if (ec != std::errc{} || end != text.data() + text.size()) {
-        throw std::invalid_argument(std::format("not a number: '{}'", text));
-    }
-    return value;
-}
-
 Options parse_options(const std::vector<std::string_view>& args) {
     if (args.size() != 2) {
         throw std::invalid_argument("wrong number of arguments");
     }
-    const auto day = parse_str<unsigned int>(args.at(0));
+    const auto day = aoc::parse_str<unsigned int>(args.at(0));
     if (!aoc::registry().contains(day)) {
         throw std::invalid_argument("invalid day number");
     }
-    const auto part_num = parse_str<int>(args.at(1));
+    const auto part_num = aoc::parse_str<int>(args.at(1));
     aoc::part_t part{};
     if (part_num == 1) {
         part = aoc::part_t::one;
