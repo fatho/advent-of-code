@@ -2,6 +2,8 @@
 
 #include <charconv>
 #include <cstddef>
+#include <iterator>
+#include <ranges>
 #include <stdexcept>
 #include <string_view>
 #include <system_error>
@@ -64,17 +66,71 @@ public:
     }
 };
 
-template <typename OIter>
-void split_string_view(std::string_view input, char delim, OIter output) {
-    size_t cursor = 0;
-    while (cursor < input.size()) {
-        const auto part_end = input.find(delim, cursor);
-        *output++ = input.substr(cursor, part_end - cursor);
-        if (part_end == std::string_view::npos) {
-            break;
+class SplitRange : public std::ranges::view_interface<SplitRange> {
+    std::string_view m_underlying;
+    char m_delim;
+
+public:
+    class SplitIter {
+        std::string_view m_cur;
+        std::string_view m_rest;
+        char m_delim{0};
+
+    public:
+        using iterator_category = std::forward_iterator_tag;
+        using value_type = std::string_view;
+        using difference_type = std::ptrdiff_t;
+        using pointer = const std::string_view*;
+        using reference = const std::string_view&;
+
+        SplitIter(std::string_view cur, std::string_view rest, char delim)
+            : m_cur(cur), m_rest(rest), m_delim(delim) {}
+
+        reference operator*() const {
+            return m_cur;
         }
-        cursor = part_end + 1;
+        pointer operator->() const {
+            return &m_cur;
+        }
+
+        SplitIter& operator++() {
+            const auto pos = m_rest.find(m_delim);
+            m_cur = m_rest.substr(0, pos);
+            if (pos == std::string_view::npos) {
+                m_rest = std::string_view{};
+            } else {
+                m_rest = m_rest.substr(pos + 1);
+            }
+            return *this;
+        }
+
+        SplitIter operator++(int) {
+            SplitIter old = *this;
+            ++*this;
+            return old;
+        }
+
+        friend bool operator==(const SplitIter& it, std::default_sentinel_t) {
+            return it.m_rest.empty() && it.m_cur.empty();
+        }
+        friend bool operator==(const SplitIter& a, const SplitIter& b) {
+            return a.m_delim == b.m_delim && a.m_cur == b.m_cur && a.m_rest == b.m_rest;
+        }
+    };
+
+    SplitRange(std::string_view underlying, char delim)
+        : m_underlying(underlying), m_delim(delim) {}
+
+    [[nodiscard]] SplitIter begin() const {
+        const auto first = m_underlying.find(m_delim);
+        const auto rest =
+            first != std::string_view::npos ? m_underlying.substr(first + 1) : std::string_view{};
+        return {m_underlying.substr(0, first), rest, m_delim};
     }
-}
+
+    [[nodiscard]] std::default_sentinel_t end() const {
+        return std::default_sentinel;
+    }
+};
 
 }  // namespace aoc

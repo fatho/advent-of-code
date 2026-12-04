@@ -9,7 +9,6 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
-#include <vector>
 
 namespace {
 
@@ -59,8 +58,7 @@ size_t print_barcode(std::string_view barcode) {
 }
 
 size_t run_part_1(std::string_view input) {
-    std::vector<std::string_view> barcodes{};
-    aoc::split_string_view(input, '\n', std::back_inserter(barcodes));
+    const auto barcodes = aoc::SplitRange(input, '\n');
     return std::ranges::fold_left(barcodes, 0, [](auto acc, auto barcode) {
         return acc + print_barcode(barcode);
     });
