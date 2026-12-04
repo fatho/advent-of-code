@@ -73,7 +73,8 @@ class SplitRange : public std::ranges::view_interface<SplitRange> {
 public:
     class SplitIter {
         std::string_view m_cur;
-        std::string_view m_rest;
+        std::string_view m_whole;
+        size_t m_cursor{0};
         char m_delim{0};
 
     public:
@@ -83,8 +84,8 @@ public:
         using pointer = const std::string_view*;
         using reference = const std::string_view&;
 
-        SplitIter(std::string_view cur, std::string_view rest, char delim)
-            : m_cur(cur), m_rest(rest), m_delim(delim) {}
+        SplitIter(std::string_view cur, std::string_view whole, char delim)
+            : m_cur(cur), m_whole(whole), m_delim(delim) {}
 
         reference operator*() const {
             return m_cur;
@@ -94,12 +95,20 @@ public:
         }
 
         SplitIter& operator++() {
-            const auto pos = m_rest.find(m_delim);
-            m_cur = m_rest.substr(0, pos);
-            if (pos == std::string_view::npos) {
-                m_rest = std::string_view{};
+            if (m_cursor == std::string_view::npos) {
+                throw std::out_of_range("cannot advance end() of split");
+            }
+            const auto cur_end = m_cursor + m_cur.size();
+            if (cur_end < m_whole.size()) {
+                // We still have more string to go, next char is the delimiter, so find next
+                // delimiter after
+                const auto pos = m_whole.find(m_delim, cur_end + 1);
+                m_cur = m_whole.substr(cur_end + 1, pos - cur_end - 1);
+                m_cursor = cur_end + 1;
             } else {
-                m_rest = m_rest.substr(pos + 1);
+                // We are at the last element now, invalidate iterator
+                m_cur = {};
+                m_cursor = std::string_view::npos;
             }
             return *this;
         }
@@ -111,10 +120,11 @@ public:
         }
 
         friend bool operator==(const SplitIter& it, std::default_sentinel_t) {
-            return it.m_rest.empty() && it.m_cur.empty();
+            return it.m_cursor == std::string_view::npos;
         }
         friend bool operator==(const SplitIter& a, const SplitIter& b) {
-            return a.m_delim == b.m_delim && a.m_cur == b.m_cur && a.m_rest == b.m_rest;
+            return a.m_delim == b.m_delim && a.m_cur == b.m_cur && a.m_whole == b.m_whole
+                   && a.m_cursor == b.m_cursor;
         }
     };
 
@@ -123,9 +133,7 @@ public:
 
     [[nodiscard]] SplitIter begin() const {
         const auto first = m_underlying.find(m_delim);
-        const auto rest =
-            first != std::string_view::npos ? m_underlying.substr(first + 1) : std::string_view{};
-        return {m_underlying.substr(0, first), rest, m_delim};
+        return {m_underlying.substr(0, first), m_underlying, m_delim};
     }
 
     [[nodiscard]] std::default_sentinel_t end() const {
