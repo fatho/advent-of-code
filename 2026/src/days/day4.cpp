@@ -1,3 +1,5 @@
+#include "aoc/parser.hpp"
+
 #include <aoc/runner.hpp>
 
 #include <algorithm>
@@ -58,15 +60,7 @@ size_t print_barcode(std::string_view barcode) {
 
 size_t run_part_1(std::string_view input) {
     std::vector<std::string_view> barcodes{};
-    size_t cursor = 0;
-    while (cursor < input.size()) {
-        const auto line_end = input.find('\n', cursor);
-        barcodes.push_back(input.substr(cursor, line_end - cursor));
-        if (line_end == std::string_view::npos) {
-            break;
-        }
-        cursor = line_end + 1;
-    }
+    aoc::split_string_view(input, '\n', std::back_inserter(barcodes));
     return std::ranges::fold_left(barcodes, 0, [](auto acc, auto barcode) {
         return acc + print_barcode(barcode);
     });
@@ -75,8 +69,7 @@ size_t run_part_1(std::string_view input) {
 size_t run_part_2(std::string_view input) {
     std::string cleansed{};
     std::ranges::copy(
-        std::ranges::views::filter(input, [](char ch) { return ch != '\n'; }),
-        std::back_inserter(cleansed)
+        std::views::filter(input, [](char ch) { return ch != '\n'; }), std::back_inserter(cleansed)
     );
     return print_barcode(cleansed);
 }

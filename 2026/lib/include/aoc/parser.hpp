@@ -1,6 +1,7 @@
 #pragma once
 
 #include <charconv>
+#include <cstddef>
 #include <stdexcept>
 #include <string_view>
 #include <system_error>
@@ -62,5 +63,18 @@ public:
         }
     }
 };
+
+template <typename OIter>
+void split_string_view(std::string_view input, char delim, OIter output) {
+    size_t cursor = 0;
+    while (cursor < input.size()) {
+        const auto part_end = input.find(delim, cursor);
+        *output++ = input.substr(cursor, part_end - cursor);
+        if (part_end == std::string_view::npos) {
+            break;
+        }
+        cursor = part_end + 1;
+    }
+}
 
 }  // namespace aoc
