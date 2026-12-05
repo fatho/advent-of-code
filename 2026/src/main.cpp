@@ -3,6 +3,7 @@
 #include <aoc/runner.hpp>
 #include <aoc/terminal.hpp>
 
+#include <array>
 #include <cerrno>
 #include <chrono>
 #include <cstdlib>
@@ -12,6 +13,7 @@
 #include <format>
 #include <fstream>
 #include <iostream>
+#include <ratio>
 #include <sstream>
 #include <string>
 #include <utility>
@@ -21,6 +23,7 @@ namespace {
 struct Options {
     int day;
     int part;
+    int repeat;
 };
 
 std::string load_input_or_die(const Options& opts) {
@@ -42,6 +45,25 @@ std::string load_input_or_die(const Options& opts) {
         std::exit(EXIT_FAILURE);
     }
     return std::move(input_str).str();
+}
+
+template <typename Rep, typename Period>
+std::string duration_to_human_readable_string(std::chrono::duration<Rep, Period> duration) {
+    using duration_double = std::chrono::duration<double, std::nano>;
+    const auto nanos = std::chrono::duration_cast<duration_double>(duration).count();
+
+    const std::array<std::pair<double, std::string>, 3> scales{{
+        {1e9, "s"},
+        {1e6, "ms"},
+        {1e3, "µs"},
+    }};
+
+    for (auto&& [scale, unit] : scales) {
+        if (nanos >= scale) {
+            return std::format("{:.3f}{}", nanos / scale, unit);
+        }
+    }
+    return std::format("{}ns", nanos);
 }
 
 }  // namespace
@@ -68,6 +90,13 @@ int main(int argc, char* argv[]) {
                 .target =
                     aoc::mk_int_arg(options.part, [](auto part) { return part == 1 || part == 2; }),
             },
+            aoc::OptionDef{
+                .long_opt = "--repeat",
+                .metavar = "count",
+                .description = "Run solver <count> times - useful for profiling.",
+                .default_value = "1",
+                .target = aoc::mk_int_arg(options.repeat, [](auto repeat) { return repeat >= 1; }),
+            },
         },
     };
     ;
@@ -77,10 +106,18 @@ int main(int argc, char* argv[]) {
     try {
         const std::string real_input = load_input_or_die(options);
         const auto begin = std::chrono::high_resolution_clock::now();
-        const auto result = aoc::run(options.day, options.part, real_input);
+        int counter = options.repeat;
+        std::string result;
+        while (counter--) {
+            result = aoc::run(options.day, options.part, real_input);
+        }
         const auto duration = std::chrono::high_resolution_clock::now() - begin;
         std::cout << result << "\n";
-        std::cerr << "Took " << duration << "\n";
+        std::cerr << "Took " << duration_to_human_readable_string(duration) << "\n";
+        if (options.repeat > 1) {
+            std::cerr << "Per iteration: "
+                      << duration_to_human_readable_string(duration / options.repeat) << "\n";
+        }
     } catch (const std::exception& ex) {
         std::cerr << AnsiColor::Red << "Error executing solution: " << ex.what() << AnsiColor::Reset
                   << "\n";

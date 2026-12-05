@@ -3,16 +3,14 @@
 #include <aoc/runner.hpp>
 
 #include <algorithm>
+#include <array>
 #include <cassert>
 #include <cstdint>
-#include <format>
+#include <flat_set>
 #include <iterator>
 #include <ranges>
 #include <stdexcept>
-#include <string>
 #include <string_view>
-#include <unordered_set>
-#include <utility>
 #include <vector>
 
 namespace {
@@ -26,12 +24,13 @@ enum class Op {
     Backspace,
 };
 
+using display_t = int32_t;
+
 struct Button {
     Op op;
     // arguments are only valid for `Op`s that need them
-    int64_t arg_num{0};
-    std::string arg_replace_from{};
-    std::string arg_replace_to{};
+    display_t arg1{0};
+    display_t arg2{0};
 };
 
 Button parse_button(std::string_view input) {
@@ -45,64 +44,76 @@ Button parse_button(std::string_view input) {
     } else if (input == "oct") {
         return {.op = Op::Octal};
     } else if (input.starts_with('*')) {
-        const auto arg = aoc::parse_int<int64_t>(input.substr(1));
-        return {.op = Op::Multiply, .arg_num = arg};
+        const auto arg = aoc::parse_int<display_t>(input.substr(1));
+        return {.op = Op::Multiply, .arg1 = arg};
     } else if (input.starts_with('/')) {
-        const auto arg = aoc::parse_int<int64_t>(input.substr(1));
-        return {.op = Op::Divide, .arg_num = arg};
+        const auto arg = aoc::parse_int<display_t>(input.substr(1));
+        return {.op = Op::Divide, .arg1 = arg};
     } else if (input.contains("->")) {
         const auto mid = input.find("->");
-        return {
-            .op = Op::Replace,
-            .arg_replace_from = std::string(input.substr(0, mid)),
-            .arg_replace_to = std::string(input.substr(mid + 2)),
-        };
+        const auto arg1 = aoc::parse_int<display_t>(input.substr(0, mid));
+        const auto arg2 = aoc::parse_int<display_t>(input.substr(mid + 2));
+        return {.op = Op::Replace, .arg1 = arg1, .arg2 = arg2};
     } else {
-        const auto arg = aoc::parse_int<int64_t>(input);
-        return {.op = Op::Append, .arg_num = arg};
+        const auto arg = aoc::parse_int<display_t>(input);
+        return {.op = Op::Append, .arg1 = arg};
     }
 }
 
-void press_button(Button button, std::string& display) {
-    assert(display.size() > 0);
+display_t dec_to_oct_dec(display_t input) {
+    display_t output{0};
+    display_t scale{1};
+    while (input != 0) {
+        output += scale * (input % 8);
+        input /= 8;
+        scale *= 10;
+    }
+    return output;
+}
 
-    int64_t value{0};
-    std::string::size_type pos{0};
+display_t int_replace(display_t input, display_t search, display_t replace) {
+    // Only works for single digits at the moment
+    assert(search < 10 && replace < 10);
+    if (input == 0 && search == 0) {
+        return replace;
+    }
+    display_t output{0};
+    display_t scale{1};
+    while (input != 0) {
+        auto digit = input % 10;
+        if (digit == search) {
+            digit = replace;
+        }
+        output += scale * digit;
+        input /= 10;
+        scale *= 10;
+    }
+    return output;
+}
+
+void press_button(Button button, display_t& display) {
     switch (button.op) {
     case Op::Append:
-        if (display == "0") {
-            display.clear();
-            std::format_to(std::back_inserter(display), "{}", button.arg_num);
+        if (display == 0) {
+            display = button.arg1;
         } else {
-            display += std::to_string(button.arg_num);
+            display = display * 10 + button.arg1;
         }
         break;
     case Op::Multiply:
-        value = aoc::parse_int<int64_t>(display);
-        display.clear();
-        std::format_to(std::back_inserter(display), "{}", value * button.arg_num);
+        display *= button.arg1;
         break;
     case Op::Divide:
-        value = aoc::parse_int<int64_t>(display);
-        display.clear();
-        std::format_to(std::back_inserter(display), "{}", value / button.arg_num);
+        display /= button.arg1;
         break;
     case Op::Replace:
-        while ((pos = display.find(button.arg_replace_from, pos)) != std::string::npos) {
-            display.replace(pos, button.arg_replace_from.size(), button.arg_replace_to);
-            pos += button.arg_replace_to.size();
-        }
+        display = int_replace(display, button.arg1, button.arg2);
         break;
     case Op::Octal:
-        value = aoc::parse_int<int64_t>(display);
-        display.clear();
-        std::format_to(std::back_inserter(display), "{:o}", value);
+        display = dec_to_oct_dec(display);
         break;
     case Op::Backspace:
-        display.erase(display.size() - 1);
-        if (display.empty()) {
-            display.push_back('0');
-        }
+        display /= 10;
         break;
     }
 }
@@ -114,37 +125,29 @@ auto run_part_1(std::string_view input) {
         std::back_inserter(buttons)
     );
 
-    std::string display{"0"};
+    constexpr auto max_presses = 3uz;
 
-    std::unordered_set<int64_t> unique_numbers{};
+    std::flat_set<display_t> unique_numbers{};
+    std::array<std::flat_set<display_t>, max_presses> levels{};
 
-    // Figure out some template magic to do this in one go
-    unique_numbers.insert(aoc::parse_int<int64_t>(display));
-    for (auto&& btn : buttons) {
-        display.clear();
-        display.push_back('0');
-        press_button(btn, display);
-        unique_numbers.insert(aoc::parse_int<int64_t>(display));
-    }
-    for (auto&& [btn1, btn2] : std::views::cartesian_product(buttons, buttons)) {
-        display.clear();
-        display.push_back('0');
-        press_button(btn1, display);
-        press_button(btn2, display);
-        unique_numbers.insert(aoc::parse_int<int64_t>(display));
-    }
-    for (auto&& [btn1, btn2, btn3] : std::views::cartesian_product(buttons, buttons, buttons)) {
-        display.clear();
-        display.push_back('0');
-        press_button(btn1, display);
-        press_button(btn2, display);
-        press_button(btn3, display);
-        unique_numbers.insert(aoc::parse_int<int64_t>(display));
-    }
+    unique_numbers.insert(0);
+    std::get<0>(levels).insert(0);
 
     int64_t result{0};
-    for (const auto num : unique_numbers) {
-        result += num;
+    for (auto level = 1uz; level <= max_presses; ++level) {
+        for (const auto previous_value : levels.at(level - 1)) {
+            for (auto&& btn : buttons) {
+                display_t display{previous_value};
+                press_button(btn, display);
+                auto [_, inserted] = unique_numbers.insert(display);
+                if (inserted) {
+                    result += display;
+                }
+                if (level < levels.size()) {
+                    levels.at(level).insert(display);
+                }
+            }
+        }
     }
 
     return result;
@@ -157,39 +160,27 @@ auto run_part_2(std::string_view input) {
         std::back_inserter(buttons)
     );
 
-    std::vector<bool> seen(10000, false);
-    std::vector<std::pair<int64_t, Button&>> to_check;
+    constexpr auto max_value = 10000;
+    std::array<bool, max_value> seen{};
+    static_assert(sizeof(seen) == max_value);  // check that it's just one byte per element
 
     // Start at "0"
+    std::vector<display_t> to_check{0};
     seen.at(0) = true;
-    to_check.reserve(buttons.size());
-    for (auto&& btn : buttons) {
-        to_check.emplace_back(0, btn);
-    }
-
-    std::string display{};
-    while (!to_check.empty()) {
-        auto [display_value, button] = to_check.back();
-        to_check.pop_back();
-        display.clear();
-        std::format_to(std::back_inserter(display), "{}", display_value);
-        press_button(button, display);
-        if (display.size() > 4) {
-            continue;
-        }
-        const auto new_display_value = aoc::parse_int<int64_t>(display);
-        if (!seen.at(new_display_value)) {
-            seen.at(new_display_value) = true;
-            for (auto&& btn : buttons) {
-                to_check.emplace_back(new_display_value, btn);
-            }
-        }
-    }
 
     int64_t result{0};
-    for (auto&& [value, number_seen] : std::views::enumerate(seen)) {
-        if (number_seen) {
-            result += value;
+    while (!to_check.empty()) {
+        const auto display_value = to_check.back();
+        to_check.pop_back();
+
+        for (auto&& button : buttons) {
+            display_t display = display_value;
+            press_button(button, display);
+            if (display < 10000 && !seen.at(display)) {
+                result += display;
+                seen.at(display) = true;
+                to_check.emplace_back(display);
+            }
         }
     }
 

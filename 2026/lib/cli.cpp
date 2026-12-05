@@ -161,7 +161,7 @@ void CliDef::parse_or_die(const std::span<const std::string_view> args) const {
     }
 
     // Keep track of how often we saw each option
-    std::vector<size_t> opt_counts(2, 0);
+    std::vector<size_t> opt_counts(options.size(), 0);
 
     // First, parse options
     auto it = args.begin();
