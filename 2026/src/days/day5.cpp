@@ -12,27 +12,82 @@
 #include <regex>
 #include <stdexcept>
 #include <string_view>
+#include <variant>
 #include <vector>
 
 namespace {
 
-enum class Op {
-    Append,
-    Multiply,
-    Divide,
-    Replace,
-    Octal,
-    Backspace,
-};
-
 using display_t = int32_t;
 
-struct Button {
-    Op op;
-    // arguments are only valid for `Op`s that need them
-    display_t arg1{0};
-    display_t arg2{0};
+namespace buttons {
+struct Append {
+    display_t arg;
+
+    display_t apply(display_t input) const {
+        return input == 0 ? arg : input * 10 + arg;
+    }
 };
+struct Multiply {
+    display_t arg;
+    display_t apply(display_t input) const {
+        return input * arg;
+    }
+};
+struct Divide {
+    display_t arg;
+    display_t apply(display_t input) const {
+        return input / arg;
+    }
+};
+struct Replace {
+    display_t from;
+    display_t to;
+    display_t apply(display_t input) const {
+        // Only works for single digits at the moment
+        assert(from < 10 && to < 10);
+        if (input == 0 && from == 0) {
+            return to;
+        }
+        display_t output{0};
+        display_t scale{1};
+        while (input != 0) {
+            auto digit = input % 10;
+            if (digit == from) {
+                digit = to;
+            }
+            output += scale * digit;
+            input /= 10;
+            scale *= 10;
+        }
+        return output;
+    }
+};
+struct Octal {
+    display_t apply(display_t input) const {
+        display_t output{0};
+        display_t scale{1};
+        while (input != 0) {
+            output += scale * (input % 8);
+            input /= 8;
+            scale *= 10;
+        }
+        return output;
+    }
+};
+struct Backspace {
+    display_t apply(display_t input) const {
+        return input / 10;
+    }
+};
+}  // namespace buttons
+
+using Button = std::variant<
+    buttons::Append,
+    buttons::Multiply,
+    buttons::Divide,
+    buttons::Replace,
+    buttons::Octal,
+    buttons::Backspace>;
 
 Button parse_button(std::string_view input) {
     static const std::regex re(R"(\[(?:(bksp)|(oct)|(\d)|\*(\d)|/(\d)|(\d)->(\d))\])");
@@ -43,83 +98,29 @@ Button parse_button(std::string_view input) {
     }
 
     // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
-    auto is_alt = [&m](int i) { return m[i].matched; };
-    auto arg = [&m](int i) { return m[i].str().at(0) - '0'; };
+    const auto is_alt = [&m](int i) { return m[i].matched; };
+    const auto arg = [&m](int i) { return m[i].str().at(0) - '0'; };
     // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
 
     if (is_alt(1)) {
-        return {.op = Op::Backspace};
+        return buttons::Backspace{};
     } else if (is_alt(2)) {
-        return {.op = Op::Octal};
+        return buttons::Octal{};
     } else if (is_alt(3)) {
-        return {.op = Op::Append, .arg1 = arg(3)};
+        return buttons::Append{arg(3)};
     } else if (is_alt(4)) {
-        return {.op = Op::Multiply, .arg1 = arg(4)};
+        return buttons::Multiply{arg(4)};
     } else if (is_alt(5)) {
-        return {.op = Op::Divide, .arg1 = arg(5)};
+        return buttons::Divide{arg(5)};
     } else if (is_alt(6)) {
-        return {.op = Op::Replace, .arg1 = arg(6), .arg2 = arg(7)};
+        return buttons::Replace{arg(6), arg(7)};
     } else {
         throw std::invalid_argument("one of the groups should have matched");
     }
 }
 
-display_t dec_to_oct_dec(display_t input) {
-    display_t output{0};
-    display_t scale{1};
-    while (input != 0) {
-        output += scale * (input % 8);
-        input /= 8;
-        scale *= 10;
-    }
-    return output;
-}
-
-display_t int_replace(display_t input, display_t search, display_t replace) {
-    // Only works for single digits at the moment
-    assert(search < 10 && replace < 10);
-    if (input == 0 && search == 0) {
-        return replace;
-    }
-    display_t output{0};
-    display_t scale{1};
-    while (input != 0) {
-        auto digit = input % 10;
-        if (digit == search) {
-            digit = replace;
-        }
-        output += scale * digit;
-        input /= 10;
-        scale *= 10;
-    }
-    return output;
-}
-
-void press_button(Button button, display_t& display) {
-    switch (button.op) {
-    case Op::Append:
-        if (display == 0) {
-            display = button.arg1;
-        } else {
-            display = display * 10 + button.arg1;
-        }
-        break;
-    case Op::Multiply:
-        display *= button.arg1;
-        break;
-    case Op::Divide:
-        display /= button.arg1;
-        break;
-    case Op::Replace:
-        display = int_replace(display, button.arg1, button.arg2);
-        break;
-    case Op::Octal:
-        display = dec_to_oct_dec(display);
-        break;
-    case Op::Backspace:
-        display /= 10;
-        break;
-    }
+display_t press_button(const Button& any_button, display_t display) {
+    return std::visit([display](auto button) { return button.apply(display); }, any_button);
 }
 
 auto run_part_1(std::string_view input) {
@@ -141,8 +142,7 @@ auto run_part_1(std::string_view input) {
     for (auto level = 1uz; level <= max_presses; ++level) {
         for (const auto previous_value : levels.at(level - 1)) {
             for (auto&& btn : buttons) {
-                display_t display{previous_value};
-                press_button(btn, display);
+                const auto display = press_button(btn, previous_value);
                 auto [_, inserted] = unique_numbers.insert(display);
                 if (inserted) {
                     result += display;
@@ -178,8 +178,7 @@ auto run_part_2(std::string_view input) {
         to_check.pop_back();
 
         for (auto&& button : buttons) {
-            display_t display = display_value;
-            press_button(button, display);
+            const auto display = press_button(button, display_value);
             if (display < 10000 && !seen.at(display)) {
                 result += display;
                 seen.at(display) = true;
