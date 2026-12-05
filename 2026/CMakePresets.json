@@ -33,6 +33,15 @@
             }
         },
         {
+            "name": "profile",
+            "inherits": "base",
+            "displayName": "Release + symbols for profiling",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "CMAKE_CXX_FLAGS": "-g -fno-omit-frame-pointer"
+            }
+        },
+        {
             "name": "tidy",
             "inherits": "debug",
             "displayName": "Debug + clang-tidy",
@@ -49,6 +58,10 @@
         {
             "name": "release",
             "configurePreset": "release"
+        },
+        {
+            "name": "profile",
+            "configurePreset": "profile"
         }
     ],
     "testPresets": [

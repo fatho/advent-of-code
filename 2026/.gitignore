@@ -1,3 +1,5 @@
 build/
 inputs/*.txt
 .vscode
+perf.data*
+flame.svg
