@@ -9,6 +9,7 @@
 #include <flat_set>
 #include <iterator>
 #include <ranges>
+#include <regex>
 #include <stdexcept>
 #include <string_view>
 #include <vector>
@@ -34,29 +35,32 @@ struct Button {
 };
 
 Button parse_button(std::string_view input) {
-    if (!input.starts_with('[') && input.ends_with(']')) {
+    static const std::regex re(R"(\[(?:(bksp)|(oct)|(\d)|\*(\d)|/(\d)|(\d)->(\d))\])");
+
+    std::match_results<std::string_view::const_iterator> m;
+    if (!std::regex_match(input.begin(), input.end(), m, re)) {
         throw std::invalid_argument("not a button");
     }
-    input = input.substr(1, input.size() - 2);
 
-    if (input == "bksp") {
+    // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
+    auto is_alt = [&m](int i) { return m[i].matched; };
+    auto arg = [&m](int i) { return m[i].str().at(0) - '0'; };
+    // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
+
+    if (is_alt(1)) {
         return {.op = Op::Backspace};
-    } else if (input == "oct") {
+    } else if (is_alt(2)) {
         return {.op = Op::Octal};
-    } else if (input.starts_with('*')) {
-        const auto arg = aoc::parse_int<display_t>(input.substr(1));
-        return {.op = Op::Multiply, .arg1 = arg};
-    } else if (input.starts_with('/')) {
-        const auto arg = aoc::parse_int<display_t>(input.substr(1));
-        return {.op = Op::Divide, .arg1 = arg};
-    } else if (input.contains("->")) {
-        const auto mid = input.find("->");
-        const auto arg1 = aoc::parse_int<display_t>(input.substr(0, mid));
-        const auto arg2 = aoc::parse_int<display_t>(input.substr(mid + 2));
-        return {.op = Op::Replace, .arg1 = arg1, .arg2 = arg2};
+    } else if (is_alt(3)) {
+        return {.op = Op::Append, .arg1 = arg(3)};
+    } else if (is_alt(4)) {
+        return {.op = Op::Multiply, .arg1 = arg(4)};
+    } else if (is_alt(5)) {
+        return {.op = Op::Divide, .arg1 = arg(5)};
+    } else if (is_alt(6)) {
+        return {.op = Op::Replace, .arg1 = arg(6), .arg2 = arg(7)};
     } else {
-        const auto arg = aoc::parse_int<display_t>(input);
-        return {.op = Op::Append, .arg1 = arg};
+        throw std::invalid_argument("one of the groups should have matched");
     }
 }
 
