@@ -66,6 +66,21 @@ public:
     }
 };
 
+template <typename Int>
+Int parse_int(std::string_view input) {
+    Int result;
+    auto [it, ec] = std::from_chars(input.data(), input.data() + input.size(), result);
+    if (ec == std::errc() && it == input.data() + input.size()) {
+        return result;
+    } else if (ec == std::errc::invalid_argument) {
+        throw std::invalid_argument("invalid numeric value");
+    } else if (ec == std::errc::result_out_of_range) {
+        throw std::out_of_range("numeric value too big");
+    } else {
+        throw std::invalid_argument("unknown error");
+    }
+}
+
 class SplitRange : public std::ranges::view_interface<SplitRange> {
     std::string_view m_underlying;
     char m_delim;

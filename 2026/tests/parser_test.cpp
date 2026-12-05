@@ -1,6 +1,5 @@
 #include "aoc/parser.hpp"
 
-#include <aoc/runner.hpp>
 #include <doctest/doctest.h>
 
 #include <string_view>

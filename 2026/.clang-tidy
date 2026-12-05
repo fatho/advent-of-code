@@ -10,6 +10,7 @@ Checks: >
   -cppcoreguidelines-pro-bounds-constant-array-index,
   misc-*,
   -misc-non-private-member-variables-in-classes,
+  -misc-static-assert,  # This one is currently broken: https://github.com/llvm/llvm-project/issues/213560
   modernize-*,
   -modernize-use-trailing-return-type,
   performance-*,
